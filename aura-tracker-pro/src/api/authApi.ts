@@ -52,6 +52,14 @@ export const authApi = createApi({
         method: "POST",
         body: data,
       }),
+    }),
+
+    verifyEmail: builder.mutation<AuthResponse, { token: string }>({
+      query: ({ token }) => ({
+        url: "/auth/verify-email",
+        method: "POST",
+        body: { token },
+      }),
       invalidatesTags: ["User"],
     }),
 
@@ -119,6 +127,7 @@ export const authApi = createApi({
 
 export const {
   useRegisterMutation,
+  useVerifyEmailMutation,
   useLoginMutation,
   useLogoutMutation,
   useCheckAuthQuery,

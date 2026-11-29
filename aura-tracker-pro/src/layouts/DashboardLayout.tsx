@@ -1,11 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import { Outlet, Navigate, useLocation } from "react-router-dom";
 import { Sidebar } from "@/components/Sidebar";
-import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { UpgradeModal } from "@/components/UpgradeModal";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
+import { PageLoader } from "@/components/PageLoader";
 import { useCheckAuthQuery } from "@/api/authApi";
 import { useVoiceFeedback } from "@/hooks/use-voice-feedback";
 
@@ -122,14 +121,7 @@ export default function DashboardLayout() {
   };
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-background">
-        <div className="flex flex-col items-center gap-4">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-          <p className="text-sm text-muted-foreground">Authenticating session...</p>
-        </div>
-      </div>
-    );
+    return <PageLoader message="Authenticating your session..." />;
   }
 
   // Redirect if unauthorized
@@ -137,48 +129,29 @@ export default function DashboardLayout() {
     return <Navigate to="/auth" replace />;
   }
 
+  const handleToggleCollapse = () => {
+    const newState = !collapsed;
+    setCollapsed(newState);
+    announce(newState ? "Sidebar collapsed" : "Sidebar expanded");
+  };
+
   return (
-    <div className="flex min-h-screen w-full bg-background">
-      {/* Desktop Sidebar */}
-      <aside className="hidden md:block fixed left-0 top-0 h-screen z-40">
-        <Sidebar
-          collapsed={collapsed}
-          onUpgradeClick={handleUpgradeClick}
-        />
-      </aside>
+    <div className="min-h-screen w-full bg-background">
+      {/* Fixed Desktop Sidebar */}
+      <Sidebar
+        collapsed={collapsed}
+        onToggleCollapse={handleToggleCollapse}
+        onUpgradeClick={handleUpgradeClick}
+      />
 
-      {/* Desktop Toggle Button */}
-      <Button
-        variant="ghost"
-        size="icon"
-        className={cn(
-          "hidden md:flex fixed top-4 z-50 h-8 w-8 rounded-full border border-border bg-background shadow-md transition-all duration-300 hover:bg-accent",
-          collapsed ? "left-[84px]" : "left-[244px]"
-        )}
-        onClick={() => {
-          const newState = !collapsed;
-          setCollapsed(newState);
-          announce(newState ? "Sidebar collapsed" : "Sidebar expanded");
-        }}
-      >
-        {collapsed ? (
-          <ChevronRight className="h-4 w-4" />
-        ) : (
-          <ChevronLeft className="h-4 w-4" />
-        )}
-      </Button>
-
-      {/* Main Content Area */}
+      {/* Main Content Area — synced with fixed sidebar width */}
       <main
         className={cn(
-          "flex-1 w-full min-h-screen transition-all duration-300",
-          "ml-0",
-          "md:ml-20",
-          !collapsed && "lg:ml-64",
-          "pb-20 md:pb-0"
+          "min-h-screen w-full transition-[padding-left] duration-200 ease-out pb-20 md:pb-0",
+          collapsed ? "md:pl-[72px]" : "md:pl-64"
         )}
       >
-        <div className="w-full h-full">
+        <div key={location.pathname} className="w-full h-full animate-page-enter">
           <Outlet context={{ onUpgradeClick: handleUpgradeClick }} />
         </div>
       </main>

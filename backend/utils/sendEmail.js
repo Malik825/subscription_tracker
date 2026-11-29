@@ -13,11 +13,12 @@ const resend = new Resend(RESEND_API_KEY);
 
 // Custom domain is now verified!
 const FROM_EMAIL = "noreply@smartauratracker.com";
-const FROM_NAME = "SmartAura Tracker";
+const FROM_NAME = "SmartAuraTracker";
+const DEFAULT_FRONTEND_URL = "https://www.smartauratracker.com";
 
 export const sendVerificationEmail = async (email, verificationToken) => {
   try {
-    const clientUrl = FRONTEND_URL || "http://localhost:5173";
+    const clientUrl = FRONTEND_URL || DEFAULT_FRONTEND_URL;
     const verificationLink = `${clientUrl}/verify-email?token=${verificationToken}`;
 
     const { data, error } = await resend.emails.send({
@@ -203,8 +204,7 @@ export const sendGroupInvitationEmail = async ({
   inviterName,
 }) => {
   const subject = `🎉 You've been invited to join ${groupName}`;
-  const dashboardLink = `${FRONTEND_URL || "http://localhost:5173"
-    }/family-sharing`;
+  const dashboardLink = `${FRONTEND_URL || DEFAULT_FRONTEND_URL}/family-sharing`;
 
   // Import the template
   const { generateGroupInvitationTemplate } = await import(
@@ -277,7 +277,7 @@ export const sendPaymentReminderEmail = async ({
 
     const formattedDueDate = dayjs(dueDate).format("MMMM D, YYYY");
     const isOverdue = dayjs(dueDate).isBefore(dayjs());
-    const clientUrl = FRONTEND_URL || "http://localhost:5173";
+    const clientUrl = FRONTEND_URL || DEFAULT_FRONTEND_URL;
     const paymentLink = `${clientUrl}/family-sharing`;
 
     const { data, error } = await resend.emails.send({

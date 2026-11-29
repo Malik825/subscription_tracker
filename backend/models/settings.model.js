@@ -122,9 +122,6 @@ const settingsSchema = new mongoose.Schema(
   }
 );
 
-// Index for faster queries
-settingsSchema.index({ userId: 1 });
-
 // Method to get settings by userId
 settingsSchema.statics.findByUserId = async function (userId) {
   return await this.findOne({ userId });
