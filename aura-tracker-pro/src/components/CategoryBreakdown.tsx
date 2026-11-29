@@ -10,62 +10,73 @@ export function CategoryBreakdown({ className, data }: CategoryBreakdownProps) {
   const total = data.reduce((sum, item) => sum + item.value, 0);
 
   return (
-    <div
-      className={cn(
-        "glass rounded-xl p-6 opacity-0 animate-fade-in-up animation-delay-400",
-        className
-      )}
-    >
-      <div className="mb-6">
-        <h3 className="text-lg font-semibold">Category Breakdown</h3>
-        <p className="text-sm text-muted-foreground">
-          Spending distribution by category
+    <div className={cn("rounded-2xl bg-card/75 p-6 h-full flex flex-col", className)}>
+      <div className="mb-5">
+        <h3 className="text-base font-semibold text-foreground">
+          By Category
+        </h3>
+        <p className="text-xs text-muted-foreground mt-0.5">
+          Monthly share per category
         </p>
       </div>
-      <div className="flex items-center gap-6">
-        <div className="h-[200px] w-[200px]">
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Pie
-                data={data}
-                cx="50%"
-                cy="50%"
-                innerRadius={60}
-                outerRadius={80}
-                paddingAngle={4}
-                dataKey="value"
-              >
-                {data.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={entry.color} />
-                ))}
-              </Pie>
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: "hsl(var(--card))",
-                  border: "1px solid hsl(var(--border))",
-                  borderRadius: "0.75rem",
-                }}
-                formatter={(value: number) => [`$${value}`, ""]}
-              />
-            </PieChart>
-          </ResponsiveContainer>
+
+      {data.length === 0 || total === 0 ? (
+        <div className="flex flex-1 items-center justify-center py-10 text-xs text-muted-foreground">
+          Add subscriptions to see category distribution.
         </div>
-        <div className="flex-1 space-y-3">
-          {data.map((item) => (
-            <div key={item.name} className="flex items-center gap-3">
-              <div
-                className="h-3 w-3 rounded-full"
-                style={{ backgroundColor: item.color }}
-              />
-              <span className="flex-1 text-sm">{item.name}</span>
-              <span className="text-sm font-medium">${item.value}</span>
-              <span className="text-xs text-muted-foreground w-12 text-right">
-                {((item.value / total) * 100).toFixed(0)}%
-              </span>
-            </div>
-          ))}
+      ) : (
+        <div className="flex flex-col sm:flex-row xl:flex-col items-center gap-6 my-auto">
+          <div className="h-[170px] w-[170px] shrink-0">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={data}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={52}
+                  outerRadius={74}
+                  paddingAngle={3}
+                  strokeWidth={0}
+                  dataKey="value"
+                >
+                  {data.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.color} />
+                  ))}
+                </Pie>
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "hsl(var(--popover))",
+                    border: "1px solid hsl(var(--border) / 0.6)",
+                    borderRadius: "0.75rem",
+                    fontSize: "12px",
+                  }}
+                  formatter={(value: number) => [`$${value.toFixed(2)}`, ""]}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+
+          <div className="w-full space-y-2.5">
+            {data.map((item) => (
+              <div key={item.name} className="flex items-center gap-2.5 text-xs">
+                <span
+                  className="h-2.5 w-2.5 shrink-0 rounded-full"
+                  style={{ backgroundColor: item.color }}
+                />
+                <span className="flex-1 truncate text-muted-foreground">
+                  {item.name}
+                </span>
+                <span className="font-semibold tabular-nums text-foreground">
+                  ${item.value.toFixed(2)}
+                </span>
+                <span className="w-9 text-right tabular-nums text-muted-foreground">
+                  {((item.value / total) * 100).toFixed(0)}%
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

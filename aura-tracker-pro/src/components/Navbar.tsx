@@ -1,10 +1,17 @@
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useSelector } from "react-redux";
-import { RootState } from "@/store";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { NotificationBell } from "@/components/NotificationBell";
 import { Button } from "@/components/ui/button";
-import { Zap, User, LogOut } from "lucide-react";
+import {
+  Zap,
+  LayoutDashboard,
+  Settings,
+  LogOut,
+  Menu,
+  X,
+  ArrowRight,
+} from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,11 +22,19 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useLogoutMutation } from "@/api/authApi";
+import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 
+const navLinks = [
+  { label: "Features", href: "#features" },
+  { label: "How It Works", href: "#how-it-works" },
+  { label: "Pricing", href: "#pricing" },
+];
+
 export function Navbar() {
-  const { user } = useSelector((state: RootState) => state.auth);
+  const { user, isAuthenticated } = useAuth();
   const [logout] = useLogoutMutation();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -30,12 +45,13 @@ export function Navbar() {
         title: "Logged out successfully",
         description: "See you next time!",
       });
+      setMobileMenuOpen(false);
       navigate("/");
-    } catch (error) {
+    } catch {
       toast({
         variant: "destructive",
         title: "Logout failed",
-        description: "Please try again",
+        description: "Please try again.",
       });
     }
   };
@@ -48,30 +64,50 @@ export function Navbar() {
   };
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-background border-b border-border">
-      {/* Removed max-w-7xl, now uses parent container width */}
-      <div className="flex items-center justify-between h-16 w-[80%] lg:w-[95%] mx-auto">
-        <Link to="/" className="flex items-center gap-2 shrink-0 min-w-0">
-          <div className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl bg-primary shrink-0">
-            <Zap className="h-4 w-4 sm:h-5 sm:w-5 text-primary-foreground" />
+    <header className="fixed top-0 left-0 right-0 z-50 border-b border-border/50 bg-background/85 backdrop-blur-xl">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        {/* Brand */}
+        <Link
+          to="/"
+          className="flex items-center gap-2.5 shrink-0 group"
+          onClick={() => setMobileMenuOpen(false)}
+        >
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-md shadow-primary/25 transition-transform duration-200 group-hover:scale-105">
+            <Zap className="h-5 w-5" />
           </div>
-          <span className="text-base sm:text-xl font-bold text-foreground truncate">
-            SubTrack
+          <span className="text-lg font-bold tracking-tight text-foreground">
+            SmartAura<span className="text-primary">Tracker</span>
           </span>
         </Link>
 
-        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-          <div className="shrink-0">
-            <ThemeToggle />
-          </div>
+        {/* Center Nav Links */}
+        <nav className="hidden md:flex items-center gap-8" aria-label="Primary">
+          {navLinks.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
 
-          {user ? (
+        {/* Right Actions */}
+        <div className="flex items-center gap-2 sm:gap-3">
+          <ThemeToggle />
+
+          {isAuthenticated && user ? (
             <>
-              <div className="hidden sm:flex items-center gap-2">
+              <div className="hidden sm:flex items-center gap-2.5">
                 {user.plan === "free" && (
                   <Link to="/dashboard">
-                    <Button variant="outline" size="sm" className="h-9">
-                      Upgrade to Pro
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-9 border-primary/40 text-primary hover:bg-primary/10"
+                    >
+                      Upgrade
                     </Button>
                   </Link>
                 )}
@@ -80,12 +116,13 @@ export function Navbar() {
 
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button 
-                      variant="ghost" 
-                      className="relative h-9 w-9 rounded-full hover:bg-accent"
+                    <Button
+                      variant="ghost"
+                      className="relative h-9 w-9 rounded-full hover:bg-accent/20"
+                      aria-label="Open account menu"
                     >
-                      <Avatar className="h-9 w-9 border-2 border-border">
-                        <AvatarFallback className="bg-gradient-to-br from-primary/80 to-primary text-primary-foreground font-semibold">
+                      <Avatar className="h-9 w-9 border-2 border-primary/40">
+                        <AvatarFallback className="bg-primary text-primary-foreground text-xs font-semibold">
                           {getUserInitials()}
                         </AvatarFallback>
                       </Avatar>
@@ -97,33 +134,33 @@ export function Navbar() {
                         <p className="text-sm font-medium leading-none">
                           {user.username}
                         </p>
-                        <p className="text-xs leading-none text-muted-foreground">
+                        <p className="text-xs leading-none text-muted-foreground truncate">
                           {user.email}
                         </p>
-                        <p className="text-xs leading-none text-muted-foreground mt-1">
-                          <span className="inline-flex items-center rounded-md bg-primary/10 px-2 py-1 text-xs font-medium text-primary">
-                            {user.plan.toUpperCase()}
+                        <div className="pt-1">
+                          <span className="inline-flex items-center rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-primary">
+                            {user.plan} plan
                           </span>
-                        </p>
+                        </div>
                       </div>
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem asChild>
                       <Link to="/dashboard" className="cursor-pointer">
-                        <User className="mr-2 h-4 w-4" />
+                        <LayoutDashboard className="mr-2 h-4 w-4" />
                         <span>Dashboard</span>
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
                       <Link to="/settings" className="cursor-pointer">
-                        <User className="mr-2 h-4 w-4" />
+                        <Settings className="mr-2 h-4 w-4" />
                         <span>Settings</span>
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
                       onClick={handleLogout}
-                      className="cursor-pointer text-destructive"
+                      className="cursor-pointer text-destructive focus:text-destructive"
                     >
                       <LogOut className="mr-2 h-4 w-4" />
                       <span>Log out</span>
@@ -134,36 +171,84 @@ export function Navbar() {
 
               <div className="flex sm:hidden items-center gap-1.5">
                 <NotificationBell iconSize="sm" />
-                
-                <Link to="/dashboard" className="shrink-0">
-                  <Button size="sm" className="bg-primary hover:bg-primary/90 h-9 px-3 text-sm">
+                <Link to="/dashboard">
+                  <Button size="sm" className="h-9 px-3 text-xs">
                     Dashboard
                   </Button>
                 </Link>
               </div>
             </>
           ) : (
-            <>
-              <Link to="/auth" className="hidden sm:block shrink-0">
-                <Button variant="ghost" size="sm" className="h-9">
+            <div className="hidden sm:flex items-center gap-2">
+              <Link to="/auth?mode=signin">
+                <Button variant="ghost" size="sm" className="h-9 text-sm">
                   Sign In
                 </Button>
               </Link>
-              <Link to="/auth" className="hidden sm:block shrink-0">
-                <Button size="sm" className="bg-primary hover:bg-primary/90 h-9">
+              <Link to="/auth?mode=signup">
+                <Button size="sm" className="h-9 rounded-lg px-4 font-semibold">
+                  Get Started
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Button>
+              </Link>
+            </div>
+          )}
+
+          {/* Mobile Menu Toggle */}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="md:hidden h-9 w-9"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+          >
+            {mobileMenuOpen ? (
+              <X className="h-5 w-5" />
+            ) : (
+              <Menu className="h-5 w-5" />
+            )}
+          </Button>
+        </div>
+      </div>
+
+      {/* Mobile Dropdown */}
+      {mobileMenuOpen && (
+        <div className="md:hidden border-t border-border/60 bg-background/95 backdrop-blur-xl px-4 py-4 space-y-4">
+          <nav className="flex flex-col space-y-1.5" aria-label="Mobile navigation">
+            {navLinks.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          {!isAuthenticated && (
+            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-border/60">
+              <Link
+                to="/auth?mode=signin"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                <Button variant="outline" className="w-full" size="sm">
+                  Sign In
+                </Button>
+              </Link>
+              <Link
+                to="/auth?mode=signup"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                <Button className="w-full" size="sm">
                   Get Started
                 </Button>
               </Link>
-
-              <Link to="/auth" className="sm:hidden shrink-0">
-                <Button size="sm" className="bg-primary hover:bg-primary/90 h-9 px-3 text-sm">
-                  Sign In
-                </Button>
-              </Link>
-            </>
+            </div>
           )}
         </div>
-      </div>
-    </nav>
+      )}
+    </header>
   );
 }

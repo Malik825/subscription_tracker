@@ -37,7 +37,8 @@ export function DashboardHeader({
             </SheetTrigger>
             <SheetContent side="left" className="p-0 w-64">
               <Sidebar 
-                collapsed={false} 
+                collapsed={false}
+                inSheet
                 onUpgradeClick={() => {
                   setMobileMenuOpen(false);
                   onUpgradeClick?.();

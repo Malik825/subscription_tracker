@@ -1,38 +1,44 @@
 import { useEffect, useRef } from "react";
-import { DashboardHeader } from "@/components/DashboardHeader";
-import { StatCard } from "@/components/StatCard";
-import { SubscriptionCard } from "@/components/SubscriptionCard";
+import { Link, useNavigate, useOutletContext } from "react-router-dom";
 import { SpendingChart } from "@/components/SpendingChart";
 import { CategoryBreakdown } from "@/components/CategoryBreakdown";
 import { UpcomingRenewals } from "@/components/UpcomingRenewals";
-import { CreditCard, TrendingUp, Calendar, AlertTriangle, Database, Loader2 } from "lucide-react";
-import { useSubscriptions, useSeedSubscriptions, useSubscriptionStats } from "@/hooks/useSubscriptions";
+import { NotificationBell } from "@/components/NotificationBell";
+import CurrencyDisplay from "@/components/CurrencyDisplay";
+import { PageLoader } from "@/components/PageLoader";
+import {
+  Plus,
+  Database,
+  Loader2,
+  ArrowRight,
+  Clock,
+} from "lucide-react";
+import {
+  useSubscriptions,
+  useSeedSubscriptions,
+  useSubscriptionStats,
+} from "@/hooks/useSubscriptions";
 import { useAuth } from "@/hooks/useAuth";
-import { useOutletContext } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { useSettings } from "@/hooks/use-settings";
 import { useVoiceFeedback } from "@/hooks/use-voice-feedback";
 import { useToast } from "@/hooks/use-toast";
-import CurrencyDisplay from "@/components/CurrencyDisplay";
+import { cn } from "@/lib/utils";
 
 export default function Dashboard() {
   const { data: subscriptions, isLoading: isLoadingSubs } = useSubscriptions();
   const { data: stats, isLoading: isLoadingStats } = useSubscriptionStats();
   const { mutate: seed, isPending: isSeeding } = useSeedSubscriptions();
   const { user } = useAuth();
-  const { isPro, isTrial, getPlan, getCurrencySymbol } = useSettings();
+  const { isPro, isTrial, getPlan } = useSettings();
   const { onUpgradeClick } = useOutletContext<{ onUpgradeClick: () => void }>();
   const { announce, notify } = useVoiceFeedback();
   const { toast } = useToast();
+  const navigate = useNavigate();
 
-  // Ref to prevent duplicate announcements
   const hasAnnouncedDashboard = useRef(false);
 
- 
-
-  // Announce dashboard stats when loaded (once)
   useEffect(() => {
     if (stats && !isLoadingStats && !hasAnnouncedDashboard.current) {
       const monthlySpending = (stats.spending?.totalMonthly || 0).toFixed(2);
@@ -41,42 +47,45 @@ export default function Dashboard() {
       const yearlyTotal = (stats.spending?.totalYearly || 0).toFixed(2);
 
       announce(
-        `Dashboard loaded. You're spending $${monthlySpending} monthly across ${activeCount} active subscription${activeCount !== 1 ? 's' : ''}. ` +
-        `${upcomingCount} renewal${upcomingCount !== 1 ? 's' : ''} coming up. Yearly total: $${yearlyTotal}.`
+        `Dashboard loaded. You're spending $${monthlySpending} monthly across ${activeCount} active subscription${activeCount !== 1 ? "s" : ""}. ` +
+          `${upcomingCount} renewal${upcomingCount !== 1 ? "s" : ""} coming up. Yearly total: $${yearlyTotal}.`
       );
-      
+
       hasAnnouncedDashboard.current = true;
     }
   }, [stats, isLoadingStats, announce]);
 
-  // Handle seed data with voice feedback
   const handleSeedData = () => {
     seed(undefined, {
       onSuccess: () => {
-        notify("Sample subscription data added successfully. Your dashboard is now populated with example subscriptions.", true);
+        notify(
+          "Sample subscription data added successfully. Your dashboard is now populated with example subscriptions.",
+          true
+        );
         toast({
-          title: "Data Seeded Successfully",
-          description: "Sample subscriptions have been added to your account"
+          title: "Sample data added",
+          description: "Example subscriptions have been added to your account.",
         });
       },
       onError: () => {
         announce("Failed to seed data. Please try again.");
         toast({
           title: "Seed Failed",
-          description: "Unable to add sample data",
-          variant: "destructive"
+          description: "Unable to add sample data.",
+          variant: "destructive",
         });
-      }
+      },
     });
   };
 
-  // Transform data for charts
   const spendingData = stats?.spending.byCategory
-    ? Object.entries(stats.spending.byCategory).map(([name, val]: [string, { monthly: number; yearly: number }]) => ({
-      name,
-      value: val.monthly,
-      color: getColorForCategory(name)
-    }))
+    ? Object.entries(stats.spending.byCategory).map(
+        ([name, val]: [string, { monthly: number; yearly: number }]) => ({
+          name,
+          value: val.monthly,
+          color: getColorForCategory(name),
+        })
+      )
     : [];
 
   const monthlySpendingData = [
@@ -94,149 +103,291 @@ export default function Dashboard() {
     { month: "Dec", amount: stats?.spending.totalMonthly || 389 },
   ];
 
-  const allSubscriptions = subscriptions?.pages.flatMap((page) => page.data) || [];
-  const recentSubscriptions = allSubscriptions.slice(0, 5);
+  const allSubscriptions =
+    subscriptions?.pages.flatMap((page) => page.data) || [];
+  const recentSubscriptions = allSubscriptions.slice(0, 6);
 
-  // Transform renewals for display
-  const upcomingRenewals = stats?.upcomingRenewals.map((r) => ({
-    ...r,
-    amount: r.price,
-    date: r.renewalDate ? format(new Date(r.renewalDate), "MMM d") : "N/A",
-    color: getColorForCategory("Subscription")
-  })) || [];
-
+  const upcomingRenewals =
+    stats?.upcomingRenewals.map((r) => ({
+      ...r,
+      amount: r.price,
+      date: r.renewalDate ? format(new Date(r.renewalDate), "MMM d") : "N/A",
+      color: getColorForCategory("Subscription"),
+    })) || [];
 
   if (isLoadingSubs || isLoadingStats) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
+    return <PageLoader message="Loading your dashboard..." />;
   }
+
+  const totalMonthly = stats?.spending?.totalMonthly || 0;
+  const totalYearly = stats?.spending?.totalYearly || 0;
+  const activeCount = stats?.overview?.active || 0;
+  const upcomingCount = stats?.upcomingRenewals?.length || 0;
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Responsive container - full width with proper padding */}
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8">
-        
-        {/* Header Section with Plan Badge */}
-        <div className="flex flex-col gap-4 mb-6 sm:mb-8">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
-            <div className="flex items-center gap-3 flex-wrap">
-              <DashboardHeader
-                title="Dashboard"
-                subtitle="Track and manage all your subscriptions"
-                onUpgradeClick={onUpgradeClick}
-              />
-              {/* Plan Badge */}
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+        {/* Top Header Row */}
+        <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground truncate">
+                Welcome back{user?.username ? `, ${user.username}` : ""}
+              </h1>
               {isTrial() && (
-                <Badge variant="outline" className="bg-yellow-500/10 text-yellow-500 border-yellow-500/20">
-                  Trial Account
-                </Badge>
+                <span className="rounded-md bg-warning/15 px-2 py-0.5 text-[11px] font-semibold text-warning">
+                  Trial
+                </span>
               )}
               {isPro() && (
-                <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20">
-                  {getPlan().toUpperCase()} Member
-                </Badge>
+                <span className="rounded-md bg-primary/15 px-2 py-0.5 text-[11px] font-semibold uppercase text-primary">
+                  {getPlan()}
+                </span>
               )}
             </div>
-            
-            {!isLoadingSubs && allSubscriptions.length === 0 && (
-              <Button 
+            <p className="mt-1 text-sm text-muted-foreground">
+              Here&apos;s an overview of your recurring spend and upcoming renewals.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2.5 shrink-0">
+            <NotificationBell iconSize="md" />
+
+            {allSubscriptions.length === 0 && (
+              <Button
                 onClick={handleSeedData}
-                disabled={isSeeding} 
-                variant="outline" 
-                className="gap-2 w-full sm:w-auto sm:min-w-[140px]"
+                disabled={isSeeding}
+                variant="secondary"
+                size="sm"
+                className="h-10 gap-2"
               >
-                {isSeeding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Database className="h-4 w-4" />}
-                Seed Data
+                {isSeeding ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Database className="h-4 w-4" />
+                )}
+                Seed Sample Data
               </Button>
             )}
+
+            {!isPro() && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onUpgradeClick}
+                className="hidden sm:inline-flex h-10 text-primary hover:bg-primary/10 hover:text-primary"
+              >
+                Upgrade
+              </Button>
+            )}
+
+            <Button
+              size="sm"
+              onClick={() => navigate("/subscriptions")}
+              className="h-10 px-4 font-semibold"
+            >
+              <Plus className="h-4 w-4" />
+              Add Subscription
+            </Button>
           </div>
-        </div>
+        </header>
 
-        {/* Stats Grid - With Currency Display */}
-        <div className="grid gap-3 sm:gap-4 lg:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 mb-6 sm:mb-8">
-          <StatCard
-            title="Total Monthly"
-            value={stats?.spending?.totalMonthly || 0}
-            change={{ value: 0, type: "increase" }}
-            icon={CreditCard}
-            delay={100}
-          />
-          <StatCard
-            title="Active Subscriptions"
-            value={(stats?.overview?.active || 0).toString()}
-            change={{ value: 0, type: "increase" }}
-            icon={TrendingUp}
-            delay={200}
-          />
-          <StatCard
-            title="This Month's Renewals"
-            value={(stats?.upcomingRenewals?.length || 0).toString()}
-            description="Upcoming in 30 days"
-            icon={Calendar}
-            delay={300}
-          />
-          <StatCard
-            title="Total Yearly Cost"
-            value={<CurrencyDisplay amount={stats?.spending?.totalYearly || 0} />}
-            description={`Currency: ${getCurrencySymbol()}`}
-            icon={AlertTriangle}
-            delay={400}
-          />
-        </div>
+        {/* Tier 1: Unified KPI Summary Band (Clear Primary -> Secondary Hierarchy, Zero Outer Borders) */}
+        <section
+          aria-label="Key spending metrics"
+          className="rounded-2xl bg-card/75 overflow-hidden"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 divide-y sm:divide-y-0 lg:divide-x divide-border/40">
+            {/* Primary Hero Metric */}
+            <div className="lg:col-span-4 p-6 bg-primary/[0.04]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                Monthly Spend
+              </p>
+              <p className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight tabular-nums text-foreground">
+                <CurrencyDisplay amount={totalMonthly} />
+              </p>
+              <p className="mt-1.5 text-xs text-muted-foreground">
+                Across {activeCount} active{" "}
+                {activeCount === 1 ? "subscription" : "subscriptions"}
+              </p>
+            </div>
 
-        {/* Charts Row - Stack on mobile, side by side on desktop */}
-        <div className="grid gap-4 sm:gap-6 grid-cols-1 xl:grid-cols-3 mb-6 sm:mb-8">
-          <div className="xl:col-span-2">
+            {/* Secondary Metrics */}
+            <div className="lg:col-span-3 p-6 flex flex-col justify-center">
+              <p className="text-xs font-medium text-muted-foreground">
+                Yearly Projection
+              </p>
+              <p className="mt-1.5 text-2xl font-bold tracking-tight tabular-nums text-foreground">
+                <CurrencyDisplay amount={totalYearly} />
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Estimated annual total
+              </p>
+            </div>
+
+            <div className="lg:col-span-2 p-6 flex flex-col justify-center">
+              <p className="text-xs font-medium text-muted-foreground">
+                Active Plans
+              </p>
+              <p className="mt-1.5 text-2xl font-bold tracking-tight tabular-nums text-foreground">
+                {activeCount}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Currently tracked
+              </p>
+            </div>
+
+            <div className="lg:col-span-3 p-6 flex flex-col justify-center">
+              <p className="text-xs font-medium text-muted-foreground">
+                Upcoming Renewals
+              </p>
+              <p className="mt-1.5 text-2xl font-bold tracking-tight tabular-nums text-foreground">
+                {upcomingCount}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Due within 30 days
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Tier 2: Analytics (8 + 4 Split, Tonal Surfaces Without Borders) */}
+        <section className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          <div className="xl:col-span-8">
             <SpendingChart data={monthlySpendingData} />
           </div>
-          <div className="w-full">
+          <div className="xl:col-span-4">
             <CategoryBreakdown data={spendingData} />
           </div>
-        </div>
+        </section>
 
-        {/* Subscriptions and Renewals - Stack on mobile/tablet, side by side on large screens */}
-        <div className="grid gap-4 sm:gap-6 grid-cols-1 xl:grid-cols-3">
-          
-          {/* Recent Subscriptions */}
-          <div className="xl:col-span-2 space-y-3 sm:space-y-4">
-            <div className="flex items-center justify-between opacity-0 animate-fade-in animation-delay-300">
-              <h3 className="text-base sm:text-lg font-semibold">Recent Subscriptions</h3>
-              <a
-                href="/subscriptions"
-                className="text-xs sm:text-sm text-primary hover:underline"
+        {/* Tier 3: Recent Subscriptions & Upcoming Renewals (8 + 4 Split) */}
+        <section className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          {/* Unified Subscriptions List */}
+          <div className="xl:col-span-8 rounded-2xl bg-card/75 p-6">
+            <div className="flex items-center justify-between mb-5">
+              <div>
+                <h3 className="text-base font-semibold text-foreground">
+                  Recent Subscriptions
+                </h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Your latest tracked recurring payments
+                </p>
+              </div>
+              <Link
+                to="/subscriptions"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
               >
                 View all
-              </a>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
-            
-            {recentSubscriptions.map((sub, index: number) => (
-              <SubscriptionCard
-                key={sub._id}
-                name={sub.name}
-                price={sub.price}
-                billingCycle={sub.frequency.toLowerCase() as "monthly" | "yearly" | "weekly"}
-                nextBilling={sub.renewalDate ? format(new Date(sub.renewalDate), "MMM d, yyyy") : "N/A"}
-                category={sub.category}
-                color={getColorForCategory(sub.category)}
-                delay={400 + index * 100}
-              />
-            ))}
-            
-            {recentSubscriptions.length === 0 && (
-              <div className="text-center py-8 sm:py-10 text-sm sm:text-base text-muted-foreground">
-                No subscriptions found. Click "Seed Data" to get started.
+
+            {recentSubscriptions.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-12 text-center space-y-3">
+                <p className="text-sm text-muted-foreground">
+                  No subscriptions tracked yet.
+                </p>
+                <div className="flex items-center gap-2">
+                  <Button
+                    size="sm"
+                    onClick={() => navigate("/subscriptions")}
+                  >
+                    <Plus className="h-4 w-4" />
+                    Add First Subscription
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={handleSeedData}
+                    disabled={isSeeding}
+                  >
+                    Seed Sample Data
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="divide-y divide-border/40">
+                {recentSubscriptions.map((sub) => {
+                  const color = getColorForCategory(sub.category);
+                  const cycle = sub.frequency.toLowerCase();
+                  const cycleSuffix =
+                    cycle === "yearly"
+                      ? "/yr"
+                      : cycle === "weekly"
+                        ? "/wk"
+                        : cycle === "daily"
+                          ? "/day"
+                          : "/mo";
+
+                  return (
+                    <div
+                      key={sub._id}
+                      className="flex items-center justify-between gap-4 py-3.5 first:pt-0 last:pb-0 transition-colors hover:bg-muted/30 rounded-xl px-2 -mx-2"
+                    >
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div
+                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold"
+                          style={{
+                            backgroundColor: `${color}20`,
+                            color,
+                          }}
+                        >
+                          {sub.name.charAt(0).toUpperCase()}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <p className="text-sm font-medium text-foreground truncate">
+                              {sub.name}
+                            </p>
+                            {sub.isTrial && (
+                              <span className="inline-flex items-center gap-1 rounded bg-warning/15 px-1.5 py-0.5 text-[10px] font-semibold text-warning">
+                                <Clock className="h-2.5 w-2.5" />
+                                Trial
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs text-muted-foreground mt-0.5">
+                            {sub.category} · Renews{" "}
+                            {sub.renewalDate
+                              ? format(new Date(sub.renewalDate), "MMM d, yyyy")
+                              : "N/A"}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="text-right shrink-0">
+                        <p className="text-sm font-semibold tabular-nums text-foreground">
+                          <CurrencyDisplay amount={sub.price} />
+                          <span className="text-xs font-normal text-muted-foreground">
+                            {cycleSuffix}
+                          </span>
+                        </p>
+                        <p
+                          className={cn(
+                            "text-[11px]",
+                            sub.status === "Active"
+                              ? "text-success"
+                              : sub.status === "Trial"
+                                ? "text-warning"
+                                : "text-muted-foreground"
+                          )}
+                        >
+                          {sub.status}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
-          
+
           {/* Upcoming Renewals */}
-          <div className="w-full">
+          <div className="xl:col-span-4">
             <UpcomingRenewals renewals={upcomingRenewals} />
           </div>
-        </div>
+        </section>
       </div>
     </div>
   );
@@ -246,14 +397,14 @@ function getColorForCategory(category: string): string {
   const map: Record<string, string> = {
     Entertainment: "#E50914",
     Music: "#1DB954",
-    Development: "#6e5494",
+    Development: "#8b5cf6",
     Design: "#A259FF",
-    Productivity: "#000000",
-    Shopping: "#FF9900",
-    Food: "#4CAF50",
-    Travel: "#2196F3",
-    Others: "#9E9E9E",
-    Subscription: "#607D8B"
+    Productivity: "#38bdf8",
+    Shopping: "#f59e0b",
+    Food: "#22c55e",
+    Travel: "#3b82f6",
+    Others: "#94a3b8",
+    Subscription: "#14b8a6",
   };
   return map[category] || map.Others;
 }

@@ -32,6 +32,7 @@ import sharingGroupRoutes from "./routes/sharingGroup.route.js";
 const app = express();
 
 if (NODE_ENV === "production") {
+  app.set("trust proxy", 1);
   console.log("✓ Trust proxy enabled for production");
 }
 
@@ -114,20 +115,24 @@ app.use(
 
 app.use(errorHandler);
 
-app.listen(PORT, async () => {
-  console.log(`Server is running on port ${PORT}`);
-  console.log(`✓ Express Rate Limit enabled for all routes`);
-  console.log(`  - Default: 100 req/min (IP-based)`);
-  console.log(`  - Auth: 15 req/15min (email-based)`);
-  console.log(`  - Authenticated: 300 req/min (user-based)`);
-  console.log(`  - AI: 20 req/min (user-based)`);
-  console.log(`  - Webhooks: 100 req/min (IP-based)`);
+const startServer = async () => {
   await connectDB();
 
-  notificationScheduler.start();
-});
+  app.listen(PORT || 5500, () => {
+    console.log(`Server is running on port ${PORT || 5500}`);
+    console.log(`✓ Express Rate Limit enabled for all routes`);
+    console.log(`  - Default: 100 req/min (IP-based)`);
+    console.log(`  - Auth: 15 req/15min (email-based)`);
+    console.log(`  - Authenticated: 300 req/min (user-based)`);
+    console.log(`  - AI: 20 req/min (user-based)`);
+    console.log(`  - Webhooks: 100 req/min (IP-based)`);
 
-startReminderCron();
+    notificationScheduler.start();
+    startReminderCron();
+  });
+};
+
+startServer();
 
 process.on("SIGTERM", () => {
   console.log("SIGTERM received, shutting down gracefully...");

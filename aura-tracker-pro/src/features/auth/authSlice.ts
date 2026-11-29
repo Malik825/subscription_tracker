@@ -40,7 +40,7 @@ const authSlice = createSlice({
       }
     );
     builder.addMatcher(
-      authApi.endpoints.register.matchFulfilled,
+      authApi.endpoints.verifyEmail.matchFulfilled,
       (state, action) => {
         state.user = action.payload.data.user;
         state.isAuthenticated = true;
