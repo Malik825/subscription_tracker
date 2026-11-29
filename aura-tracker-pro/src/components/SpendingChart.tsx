@@ -16,19 +16,19 @@ interface SpendingChartProps {
 
 export function SpendingChart({ className, data }: SpendingChartProps) {
   return (
-    <div
-      className={cn(
-        "glass rounded-xl p-6 opacity-0 animate-fade-in-up animation-delay-300",
-        className
-      )}
-    >
-      <div className="mb-6">
-        <h3 className="text-lg font-semibold">Spending Overview</h3>
-        <p className="text-sm text-muted-foreground">
-          Your subscription spending over the last 12 months
-        </p>
+    <div className={cn("rounded-2xl bg-card/75 p-6", className)}>
+      <div className="mb-6 flex items-baseline justify-between gap-2">
+        <div>
+          <h3 className="text-base font-semibold text-foreground">
+            Spending Overview
+          </h3>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Recurring spend across the last 12 months
+          </p>
+        </div>
       </div>
-      <div className="h-[300px]">
+
+      <div className="h-[270px]">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={data}>
             <defs>
@@ -36,7 +36,7 @@ export function SpendingChart({ className, data }: SpendingChartProps) {
                 <stop
                   offset="5%"
                   stopColor="hsl(var(--primary))"
-                  stopOpacity={0.3}
+                  stopOpacity={0.28}
                 />
                 <stop
                   offset="95%"
@@ -47,38 +47,38 @@ export function SpendingChart({ className, data }: SpendingChartProps) {
             </defs>
             <CartesianGrid
               strokeDasharray="3 3"
-              stroke="hsl(var(--border))"
+              stroke="hsl(var(--border) / 0.45)"
               vertical={false}
             />
             <XAxis
               dataKey="month"
               stroke="hsl(var(--muted-foreground))"
-              fontSize={12}
+              fontSize={11}
               tickLine={false}
               axisLine={false}
             />
             <YAxis
               stroke="hsl(var(--muted-foreground))"
-              fontSize={12}
+              fontSize={11}
               tickLine={false}
               axisLine={false}
               tickFormatter={(value) => `$${value}`}
             />
             <Tooltip
               contentStyle={{
-                backgroundColor: "hsl(var(--card))",
-                border: "1px solid hsl(var(--border))",
+                backgroundColor: "hsl(var(--popover))",
+                border: "1px solid hsl(var(--border) / 0.6)",
                 borderRadius: "0.75rem",
-                boxShadow: "0 10px 40px -10px hsl(var(--glow-primary) / 0.3)",
+                fontSize: "12px",
               }}
-              labelStyle={{ color: "hsl(var(--foreground))" }}
-              formatter={(value: number) => [`$${value}`, "Amount"]}
+              labelStyle={{ color: "hsl(var(--foreground))", fontWeight: 600 }}
+              formatter={(value: number) => [`$${value.toFixed(2)}`, "Spend"]}
             />
             <Area
               type="monotone"
               dataKey="amount"
               stroke="hsl(var(--primary))"
-              strokeWidth={2}
+              strokeWidth={2.2}
               fillOpacity={1}
               fill="url(#colorAmount)"
             />
