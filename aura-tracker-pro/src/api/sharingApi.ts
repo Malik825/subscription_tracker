@@ -1,4 +1,5 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { prepareAuthHeaders } from "@/lib/authToken";
 
 export interface SharingGroupMember {
   user: {
@@ -90,11 +91,9 @@ interface ApiResponse<T> {
 export const sharingApi = createApi({
   reducerPath: "sharingApi",
   baseQuery: fetchBaseQuery({
-    baseUrl: import.meta.env.VITE_API_URL || "http://localhost:5500/api/v1",
+    baseUrl: import.meta.env.VITE_API_URL || "/api/v1",
     credentials: "include",
-    prepareHeaders: (headers) => {
-      return headers;
-    },
+    prepareHeaders: prepareAuthHeaders,
   }),
   tagTypes: ["SharingGroups", "SharingGroup", "Invitations"],
   endpoints: (builder) => ({

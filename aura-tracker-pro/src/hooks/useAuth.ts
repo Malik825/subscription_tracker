@@ -6,20 +6,21 @@ import { useCheckAuthQuery } from "@/api/authApi";
  * This replaces the old Redux authSlice approach
  */
 export const useAuth = () => {
-  const { data, isLoading, error, refetch } = useCheckAuthQuery(undefined, {
-    // Automatically check auth on mount and when focus returns
-    refetchOnMountOrArgChange: true,
-    refetchOnFocus: true,
-    refetchOnReconnect: true,
-  });
+  const { data, isLoading, isFetching, isError, error, refetch } =
+    useCheckAuthQuery(undefined, {
+      // Automatically check auth on mount and when focus returns
+      refetchOnMountOrArgChange: true,
+      refetchOnFocus: true,
+      refetchOnReconnect: true,
+    });
 
   const user = data?.data?.user;
-  const isAuthenticated = !!user && !error;
+  const isAuthenticated = !!user && !isError;
 
   return {
     user,
     isAuthenticated,
-    isLoading,
+    isLoading: isLoading || (isFetching && (!user || isError)),
     error,
     refetch,
   };

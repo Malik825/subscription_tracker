@@ -1,7 +1,8 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { API_CONFIG } from "./api.config";
+import { prepareAuthHeaders } from "@/lib/authToken";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5500/api/v1";
+const API_URL = import.meta.env.VITE_API_URL || "/api/v1";
 
 // Define the user preferences data structure
 export interface UserPreferencesData {
@@ -34,6 +35,7 @@ export const userPreferencesApi = createApi({
   baseQuery: fetchBaseQuery({
     baseUrl: `${API_URL}/user-preferences`,
     credentials: "include",
+    prepareHeaders: prepareAuthHeaders,
   }),
   tagTypes: ["UserPreferences"],
   // ✅ Keep cached data for 5 minutes

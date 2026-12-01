@@ -116,6 +116,7 @@ export const loginUser = async (req, res, next) => {
       message: "User logged in successfully",
       data: {
         user,
+        token,
       },
     });
   } catch (error) {
@@ -162,6 +163,7 @@ export const verifyEmail = async (req, res, next) => {
       message: "Email verified successfully! You are now logged in.",
       data: {
         user,
+        token: jwtToken,
       },
     });
   } catch (error) {

@@ -1,4 +1,5 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { prepareAuthHeaders } from "@/lib/authToken";
 
 export interface Subscription {
   _id: string;
@@ -81,8 +82,9 @@ interface PaginatedResponse<T> {
 export const subscriptionApi = createApi({
   reducerPath: "subscriptionApi",
   baseQuery: fetchBaseQuery({
-    baseUrl: import.meta.env.VITE_API_URL || "/api",
+    baseUrl: import.meta.env.VITE_API_URL || "/api/v1",
     credentials: "include",
+    prepareHeaders: prepareAuthHeaders,
   }),
   tagTypes: ["Subscriptions", "Subscription", "SubscriptionStats"],
   endpoints: (builder) => ({

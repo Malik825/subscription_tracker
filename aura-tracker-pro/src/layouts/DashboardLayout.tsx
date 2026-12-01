@@ -25,7 +25,7 @@ export default function DashboardLayout() {
   const { playUpgrade, playError } = useVoiceFeedback();
   const { toast } = useToast();
 
-  const { data, isLoading, isFetching, error } = useCheckAuthQuery();
+  const { data, isLoading, isFetching, isError } = useCheckAuthQuery();
   const [verifyPayment] = useVerifyPaymentMutation();
   const user = data?.data?.user;
 
@@ -116,11 +116,11 @@ export default function DashboardLayout() {
   };
 
   // Wait while initial auth check OR post-login refetch is in flight so stale 401s never bounce the user back to /auth
-  if (isLoading || (isFetching && !user)) {
+  if (isLoading || (isFetching && (!user || isError))) {
     return <PageLoader message="Authenticating your session..." />;
   }
 
-  if (!user || error) {
+  if (!user || isError) {
     return <Navigate to="/auth" replace />;
   }
 

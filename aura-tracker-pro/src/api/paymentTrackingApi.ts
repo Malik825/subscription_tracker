@@ -1,4 +1,5 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { prepareAuthHeaders } from "@/lib/authToken";
 
 export interface Payment {
   _id: string;
@@ -90,8 +91,9 @@ interface UserPaymentsResponse {
 export const paymentTrackingApi = createApi({
   reducerPath: "paymentTrackingApi",
   baseQuery: fetchBaseQuery({
-    baseUrl: import.meta.env.VITE_API_URL || "/api",
+    baseUrl: import.meta.env.VITE_API_URL || "/api/v1",
     credentials: "include",
+    prepareHeaders: prepareAuthHeaders,
   }),
   tagTypes: ["Payments", "Payment", "GroupPayments", "UserPayments"],
   endpoints: (builder) => ({

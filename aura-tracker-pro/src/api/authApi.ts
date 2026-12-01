@@ -1,5 +1,10 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { LoginInput, RegisterInput } from "@/schemas/auth";
+import {
+  clearAuthToken,
+  prepareAuthHeaders,
+  setAuthToken,
+} from "@/lib/authToken";
 
 interface User {
   _id: string;
@@ -46,9 +51,7 @@ export const authApi = createApi({
   baseQuery: fetchBaseQuery({
     baseUrl: import.meta.env.VITE_API_URL || "/api/v1",
     credentials: "include",
-    prepareHeaders: (headers) => {
-      return headers;
-    },
+    prepareHeaders: prepareAuthHeaders,
   }),
   tagTypes: ["User", "Settings"],
   endpoints: (builder) => ({
@@ -66,6 +69,12 @@ export const authApi = createApi({
         method: "POST",
         body: { token },
       }),
+      transformResponse: (response: AuthResponse) => {
+        if (response?.data?.token) {
+          setAuthToken(response.data.token);
+        }
+        return response;
+      },
       async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
@@ -87,6 +96,12 @@ export const authApi = createApi({
         method: "POST",
         body: data,
       }),
+      transformResponse: (response: AuthResponse) => {
+        if (response?.data?.token) {
+          setAuthToken(response.data.token);
+        }
+        return response;
+      },
       async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
@@ -108,11 +123,14 @@ export const authApi = createApi({
         method: "POST",
       }),
       async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+        clearAuthToken();
         try {
           await queryFulfilled;
-          dispatch(authApi.util.resetApiState());
         } catch {
           // Handled by component
+        } finally {
+          clearAuthToken();
+          dispatch(authApi.util.resetApiState());
         }
       },
       invalidatesTags: ["User"],

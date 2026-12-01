@@ -1,5 +1,6 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { API_CONFIG } from "./api.config";
+import { prepareAuthHeaders } from "@/lib/authToken";
 
 interface SettingsResponse {
   success: boolean;
@@ -45,8 +46,9 @@ interface NotificationsSettings {
 export const settingsApi = createApi({
   reducerPath: "settingsApi",
   baseQuery: fetchBaseQuery({
-    baseUrl: import.meta.env.VITE_API_URL || "http://localhost:5500/api/v1",
+    baseUrl: import.meta.env.VITE_API_URL || "/api/v1",
     credentials: "include",
+    prepareHeaders: prepareAuthHeaders,
   }),
   tagTypes: ["Settings", "User"],
   // ✅ ADDED: Keep cached data for 5 minutes

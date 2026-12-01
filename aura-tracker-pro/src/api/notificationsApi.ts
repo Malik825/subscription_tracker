@@ -1,7 +1,8 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { API_CONFIG } from "@/api/api.config.ts";
+import { prepareAuthHeaders } from "@/lib/authToken";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5500/api/v1";
+const API_URL = import.meta.env.VITE_API_URL || "/api/v1";
 
 export type NotificationType =
   | "renewal"
@@ -72,6 +73,7 @@ export const notificationsApi = createApi({
   baseQuery: fetchBaseQuery({
     baseUrl: `${API_URL}/notifications`,
     credentials: "include",
+    prepareHeaders: prepareAuthHeaders,
   }),
   tagTypes: ["Notifications", "UnreadCount", "Stats"],
   // ✅ ADDED: Keep cached data for longer

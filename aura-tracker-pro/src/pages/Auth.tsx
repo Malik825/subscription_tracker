@@ -123,7 +123,7 @@ export default function Auth() {
           description: "Welcome back to SmartAuraTracker.",
         });
 
-        navigate("/dashboard");
+        navigate("/dashboard", { replace: true });
       } else {
         const registerData = data as RegisterInput;
         await registerUser({
