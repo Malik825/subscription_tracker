@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /subscriptions
+Disallow: /analytics
+Disallow: /calendar
+Disallow: /family-sharing
+Disallow: /sharing-groups
+Disallow: /ai-assistant
+Disallow: /notifications
+Disallow: /settings
+
+Sitemap: https://www.smartauratracker.com/sitemap.xml
