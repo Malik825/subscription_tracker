@@ -5,16 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Lock,
-  KeyRound,
-  Mail,
-  ArrowRight,
-  ArrowLeft,
-  Eye,
-  EyeOff,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useResetPasswordMutation } from "@/api/authApi";
@@ -46,7 +37,8 @@ export default function ResetPassword() {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const initialEmail = (location.state as { email?: string } | null)?.email || "";
+  const initialEmail =
+    (location.state as { email?: string } | null)?.email || "";
 
   const {
     register,
@@ -71,7 +63,7 @@ export default function ResetPassword() {
       }).unwrap();
 
       toast({
-        title: "Password Updated",
+        title: "Password updated",
         description: "Your password has been reset. You can now sign in.",
       });
       navigate("/auth?mode=signin");
@@ -88,7 +80,7 @@ export default function ResetPassword() {
 
       toast({
         variant: "destructive",
-        title: "Reset Failed",
+        title: "Reset failed",
         description: errorMessage,
       });
     }
@@ -98,89 +90,76 @@ export default function ResetPassword() {
     <AuthLayout
       title={
         <>
-          Set a <span className="gradient-text">new password</span>
+          Set a <span className="text-primary">new password</span>
         </>
       }
-      subtitle="Enter the 6-digit code sent to your email and choose a strong new password for your SmartAuraTracker account."
+      subtitle="Enter the 6-digit code sent to your email and choose a new password for your SmartAuraTracker account."
     >
-      <div className="rounded-2xl border border-border/70 bg-card/85 p-6 sm:p-8 shadow-xl backdrop-blur-xl space-y-6">
-        <div className="text-center space-y-2">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary/15 text-primary">
-            <ShieldCheck className="h-6 w-6" />
-          </div>
-          <h2 className="text-2xl font-bold tracking-tight">Reset Password</h2>
-          <p className="text-sm text-muted-foreground">
-            {initialEmail ? (
-              <>
-                Code sent to{" "}
-                <span className="font-medium text-foreground">
-                  {initialEmail}
-                </span>
-              </>
-            ) : (
-              "Enter your email, 6-digit OTP code, and new password"
-            )}
-          </p>
+      <div className="rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-sm space-y-6">
+        <div className="space-y-1.5">
+          <h2 className="text-2xl font-bold tracking-tight text-foreground">
+            Reset password
+          </h2>
+          {initialEmail && (
+            <p className="text-sm text-muted-foreground">
+              Code sent to{" "}
+              <span className="font-medium text-foreground">
+                {initialEmail}
+              </span>
+            </p>
+          )}
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
           <div className="space-y-1.5">
-            <Label htmlFor="email">Email Address</Label>
-            <div className="relative">
-              <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                id="email"
-                type="email"
-                autoComplete="email"
-                placeholder="you@example.com"
-                {...register("email")}
-                className={cn(
-                  "pl-10 h-11",
-                  errors.email &&
-                    "border-destructive focus-visible:ring-destructive"
-                )}
-              />
-            </div>
+            <Label htmlFor="email">Email</Label>
+            <Input
+              id="email"
+              type="email"
+              autoComplete="email"
+              placeholder="name@example.com"
+              {...register("email")}
+              className={cn(
+                "h-11",
+                errors.email &&
+                  "border-destructive focus-visible:ring-destructive"
+              )}
+            />
             {errors.email && (
               <p className="text-xs text-destructive">{errors.email.message}</p>
             )}
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="otp">6-Digit Reset Code</Label>
-            <div className="relative">
-              <KeyRound className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                id="otp"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                placeholder="123456"
-                maxLength={6}
-                {...register("otp")}
-                className={cn(
-                  "pl-10 h-11 tracking-[0.4em] font-mono text-base",
-                  errors.otp &&
-                    "border-destructive focus-visible:ring-destructive"
-                )}
-              />
-            </div>
+            <Label htmlFor="otp">6-digit reset code</Label>
+            <Input
+              id="otp"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              placeholder="123456"
+              maxLength={6}
+              {...register("otp")}
+              className={cn(
+                "h-11 tracking-[0.4em] font-mono text-base",
+                errors.otp &&
+                  "border-destructive focus-visible:ring-destructive"
+              )}
+            />
             {errors.otp && (
               <p className="text-xs text-destructive">{errors.otp.message}</p>
             )}
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="newPassword">New Password</Label>
+            <Label htmlFor="newPassword">New password</Label>
             <div className="relative">
-              <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 id="newPassword"
                 type={showNewPassword ? "text" : "password"}
                 autoComplete="new-password"
-                placeholder="••••••••"
                 {...register("newPassword")}
                 className={cn(
-                  "pl-10 pr-10 h-11",
+                  "pr-10 h-11",
                   errors.newPassword &&
                     "border-destructive focus-visible:ring-destructive"
                 )}
@@ -191,7 +170,7 @@ export default function ResetPassword() {
                   showNewPassword ? "Hide new password" : "Show new password"
                 }
                 onClick={() => setShowNewPassword((prev) => !prev)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors duration-150"
               >
                 {showNewPassword ? (
                   <EyeOff className="h-4 w-4" />
@@ -208,17 +187,15 @@ export default function ResetPassword() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="confirmPassword">Confirm New Password</Label>
+            <Label htmlFor="confirmPassword">Confirm new password</Label>
             <div className="relative">
-              <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 id="confirmPassword"
                 type={showConfirmPassword ? "text" : "password"}
                 autoComplete="new-password"
-                placeholder="••••••••"
                 {...register("confirmPassword")}
                 className={cn(
-                  "pl-10 pr-10 h-11",
+                  "pr-10 h-11",
                   errors.confirmPassword &&
                     "border-destructive focus-visible:ring-destructive"
                 )}
@@ -231,7 +208,7 @@ export default function ResetPassword() {
                     : "Show confirm password"
                 }
                 onClick={() => setShowConfirmPassword((prev) => !prev)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors duration-150"
               >
                 {showConfirmPassword ? (
                   <EyeOff className="h-4 w-4" />
@@ -249,8 +226,7 @@ export default function ResetPassword() {
 
           <Button
             type="submit"
-            className="w-full h-11 mt-1"
-            variant="glow"
+            className="w-full h-11 mt-1 shadow-none hover:scale-100 font-semibold"
             size="lg"
             disabled={isLoading}
           >
@@ -260,17 +236,14 @@ export default function ResetPassword() {
                 Updating password...
               </span>
             ) : (
-              <span className="flex items-center gap-2">
-                Reset Password
-                <ArrowRight className="h-4 w-4" />
-              </span>
+              "Reset password"
             )}
           </Button>
 
           <div className="flex items-center justify-between pt-1 text-xs">
             <Link
               to="/forgot-password"
-              className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-primary transition-colors"
+              className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-primary transition-colors duration-150"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Request new code
@@ -279,7 +252,7 @@ export default function ResetPassword() {
               to="/auth?mode=signin"
               className="font-medium text-primary hover:underline"
             >
-              Back to Sign In
+              Back to sign in
             </Link>
           </div>
         </form>

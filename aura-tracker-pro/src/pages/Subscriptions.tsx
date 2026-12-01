@@ -20,7 +20,6 @@ import { useToast } from "@/hooks/use-toast";
 import { SubscriptionTable } from "@/components/SubscriptionTable";
 import { UpgradeModal } from "@/components/UpgradeModal";
 import { useAuth } from "@/hooks/useAuth";
-import { useVoiceFeedback } from "@/hooks/use-voice-feedback";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -82,7 +81,6 @@ export default function Subscriptions() {
   const stats = statsData?.data;
 
   const { user } = useAuth();
-  const { announce } = useVoiceFeedback();
   
   const [viewMode, setViewMode] = useState<"grid" | "list">(() => {
     return window.innerWidth < 768 ? "grid" : "list";
@@ -124,19 +122,6 @@ export default function Subscriptions() {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  useEffect(() => {
-    if (stats && !isLoading) {
-      const activeCount = stats.overview.active || 0;
-      const monthlySpending = (stats.spending?.totalMonthly || 0).toFixed(2);
-      const yearlyProjection = (stats.spending?.totalYearly || 0).toFixed(2);
-      
-      announce(
-        `Subscriptions page loaded. You have ${activeCount} active subscription${activeCount !== 1 ? 's' : ''}. ` +
-        `Monthly spending is ${monthlySpending}. Yearly projection is ${yearlyProjection}.`
-      );
-    }
-  }, [stats, isLoading, announce]);
-
   const onSubmit = async (data: SubscriptionInput) => {
     try {
       // Transform the data to match API expectations
@@ -156,19 +141,9 @@ export default function Subscriptions() {
           id: editingSubscription._id, 
           data: apiData 
         }).unwrap();
-        announce(
-          `${data.name} subscription updated successfully. ` +
-          `New price: ${data.price} per ${data.frequency.toLowerCase()}. ` +
-          `Status: ${data.status}. Category: ${data.category}.`
-        );
         toast({ title: "Success", description: "Subscription updated successfully" });
       } else {
         await createSubscription(apiData).unwrap();
-        announce(
-          `${data.name} subscription added successfully. ` +
-          `Price: ${data.price} per ${data.frequency.toLowerCase()}. ` +
-          `Status: ${data.status}. Category: ${data.category}.`
-        );
         toast({ title: "Success", description: "Subscription added successfully" });
       }
       setIsAddDialogOpen(false);
@@ -176,7 +151,6 @@ export default function Subscriptions() {
       form.reset();
     } catch (err) {
       const errorMessage = editingSubscription ? "Failed to update subscription" : "Failed to add subscription";
-      announce(errorMessage);
       toast({
         title: "Error",
         description: errorMessage,
@@ -210,12 +184,10 @@ export default function Subscriptions() {
     
     try {
       await deleteSubscription(subscriptionToDelete._id).unwrap();
-      announce(`${subscriptionToDelete.name} deleted successfully.`);
       toast({ title: "Success", description: "Subscription deleted successfully" });
       setIsDeleteDialogOpen(false);
       setSubscriptionToDelete(null);
     } catch (err) {
-      announce("Failed to delete subscription.");
       toast({ title: "Error", description: "Failed to delete subscription", variant: "destructive" });
     }
   };
@@ -248,7 +220,6 @@ export default function Subscriptions() {
       setIsUpgradeModalOpen(true);
     } else {
       const count = selectedIds.length || filteredSubscriptions.length;
-      announce(`Exporting ${count} subscriptions to CSV.`);
       toast({
         title: "Export Started",
         description: `Exporting ${count} subscriptions to CSV...`,

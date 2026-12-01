@@ -1,21 +1,29 @@
-// hooks/use-voice-feedback.ts
-
+import { useCallback } from "react";
 import { speak } from "@/lib/voiceUtils";
 import {
   getSoundEnabled,
   playNotificationTwoTone,
   playNotificationBeep,
   playNotification,
+  playSuccessChime,
+  playUpgradeChime,
+  playErrorTone,
 } from "@/lib/notificationSound";
 
-// Helper function to get voice enabled state from localStorage
-const getVoiceEnabled = (): boolean => {
+// Voice announcements are opt-in (default OFF) to avoid unsolicited TTS on general UI actions
+export const getVoiceEnabled = (): boolean => {
+  if (typeof window === "undefined") return false;
   const saved = localStorage.getItem("voiceEnabled");
-  return saved !== null ? JSON.parse(saved) : true;
+  if (saved === null) return false;
+  try {
+    return JSON.parse(saved) === true;
+  } catch {
+    return false;
+  }
 };
 
-// Helper function to set voice enabled state
 export const setVoiceEnabled = (enabled: boolean): void => {
+  if (typeof window === "undefined") return;
   localStorage.setItem("voiceEnabled", JSON.stringify(enabled));
 };
 
@@ -23,51 +31,64 @@ export const useVoiceFeedback = () => {
   const soundEnabled = getSoundEnabled();
   const voiceEnabled = getVoiceEnabled();
 
-  // Announce with voice feedback only
-  const announce = (message: string) => {
-    if (!voiceEnabled) return;
+  const announce = useCallback((message: string, force = false) => {
+    if (!force && !getVoiceEnabled()) return;
     speak(message);
-  };
+  }, []);
 
-  // Play notification sound only (respects soundEnabled setting)
-  const playSound = (useCustomSound = false) => {
-    if (!soundEnabled) return;
+  const playSound = useCallback((useCustomSound = true) => {
+    if (!getSoundEnabled()) return;
     playNotification(useCustomSound);
-  };
+  }, []);
 
-  // Play specific sound variations
-  const playBeep = () => {
-    if (!soundEnabled) return;
+  const playBeep = useCallback(() => {
+    if (!getSoundEnabled()) return;
     playNotificationBeep();
-  };
+  }, []);
 
-  const playTwoTone = () => {
-    if (!soundEnabled) return;
+  const playTwoTone = useCallback(() => {
+    if (!getSoundEnabled()) return;
     playNotificationTwoTone();
-  };
+  }, []);
 
-  // Combined notification (voice + optional sound)
-  const notify = (
-    message: string,
-    withSound = false,
-    useCustomSound = false
-  ) => {
-    if (voiceEnabled) {
-      speak(message);
-    }
+  const playSuccess = useCallback(() => {
+    if (!getSoundEnabled()) return;
+    playSuccessChime();
+  }, []);
 
-    if (withSound && soundEnabled) {
-      playNotification(useCustomSound);
-    }
-  };
+  const playUpgrade = useCallback(() => {
+    if (!getSoundEnabled()) return;
+    playUpgradeChime();
+  }, []);
+
+  const playError = useCallback(() => {
+    if (!getSoundEnabled()) return;
+    playErrorTone();
+  }, []);
+
+  const notify = useCallback(
+    (message: string, withSound = false, useCustomSound = true) => {
+      if (getVoiceEnabled()) {
+        speak(message);
+      }
+
+      if (withSound && getSoundEnabled()) {
+        playNotification(useCustomSound);
+      }
+    },
+    []
+  );
 
   return {
-    announce, // Voice only
-    playSound, // Sound only (with option for custom sound)
-    playBeep, // Beep sound only
-    playTwoTone, // Two-tone sound only
-    notify, // Combined (voice + optional sound)
-    voiceEnabled, // Expose voice state
-    soundEnabled, // Expose sound state
+    announce,
+    playSound,
+    playBeep,
+    playTwoTone,
+    playSuccess,
+    playUpgrade,
+    playError,
+    notify,
+    voiceEnabled,
+    soundEnabled,
   };
 };

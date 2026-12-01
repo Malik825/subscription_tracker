@@ -1,5 +1,9 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { playNotificationTwoTone } from "@/lib/notificationSound";
+import {
+  getSoundEnabled,
+  playNotificationSound,
+  setSoundEnabled as persistSoundEnabled,
+} from "@/lib/notificationSound";
 
 interface NotificationSoundState {
   soundEnabled: boolean;
@@ -7,7 +11,7 @@ interface NotificationSoundState {
 }
 
 const initialState: NotificationSoundState = {
-  soundEnabled: localStorage.getItem("notificationSoundEnabled") === "true",
+  soundEnabled: getSoundEnabled(),
   lastUnreadCount: 0,
 };
 
@@ -17,31 +21,27 @@ const notificationSoundSlice = createSlice({
   reducers: {
     toggleSound: (state) => {
       state.soundEnabled = !state.soundEnabled;
-      localStorage.setItem(
-        "notificationSoundEnabled",
-        String(state.soundEnabled)
-      );
+      persistSoundEnabled(state.soundEnabled);
     },
     setSoundEnabled: (state, action: PayloadAction<boolean>) => {
       state.soundEnabled = action.payload;
-      localStorage.setItem("notificationSoundEnabled", String(action.payload));
+      persistSoundEnabled(action.payload);
     },
     playSound: (state) => {
       if (state.soundEnabled) {
-        playNotificationTwoTone();
+        playNotificationSound();
       }
     },
     updateUnreadCount: (state, action: PayloadAction<number>) => {
       const newCount = action.payload;
 
-      // Play sound if count increased and sound is enabled
-      // Only play if we had a previous count (not initial load)
+      // Play sound only when new notifications arrive after initial load
       if (
         state.soundEnabled &&
         newCount > state.lastUnreadCount &&
         state.lastUnreadCount > 0
       ) {
-        playNotificationTwoTone();
+        playNotificationSound();
       }
 
       state.lastUnreadCount = newCount;

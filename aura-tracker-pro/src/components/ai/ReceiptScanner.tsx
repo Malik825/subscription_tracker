@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Upload, Loader2, Image as ImageIcon } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useVoiceFeedback } from "@/hooks/use-voice-feedback";
 import { cn } from "@/lib/utils";
 import api from "@/lib/axios";
 import { useNavigate } from "react-router-dom";
@@ -42,6 +43,7 @@ export function ReceiptScanner() {
   const [showForm, setShowForm] = useState(false);
   const [extractedData, setExtractedData] = useState<ExtractedData | null>(null);
   const { toast } = useToast();
+  const { playSuccess, playError } = useVoiceFeedback();
   const navigate = useNavigate();
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -78,16 +80,18 @@ export function ReceiptScanner() {
       const extractedSubscriptionData = scanResult.data;
 
       setExtractedData(extractedSubscriptionData);
-      
+      playSuccess();
+
       toast({
-        title: "Receipt scanned successfully! ✨",
-        description: "AI has extracted the data. Review and save your subscription.",
+        title: "Receipt scanned",
+        description: "Review the extracted details and save your subscription.",
       });
 
       // Open the form dialog with pre-filled data
       setShowForm(true);
     } catch (err) {
       const error = err as ErrorResponse;
+      playError();
       
       if (error.response?.status === 401) {
         toast({

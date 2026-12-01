@@ -4,6 +4,7 @@ import {
   handleStripeWebhook,
   initializePaystackTransaction,
   handlePaystackWebhook,
+  verifyPayment,
 } from "../controllers/payment.controller.js";
 import { authMiddleware } from "../middlewares/auth.middleware.js";
 
@@ -20,5 +21,8 @@ paymentRouter.post(
   initializePaystackTransaction
 );
 paymentRouter.post("/paystack/webhook", handlePaystackWebhook);
+
+// CLIENT REDIRECT VERIFICATION
+paymentRouter.post("/verify", authMiddleware, verifyPayment);
 
 export default paymentRouter;

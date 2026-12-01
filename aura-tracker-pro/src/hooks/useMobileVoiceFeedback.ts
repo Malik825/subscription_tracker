@@ -26,7 +26,12 @@ interface NavigatorWithBattery extends Navigator {
 
 const getVoiceEnabled = (): boolean => {
   const saved = localStorage.getItem("voiceEnabled");
-  return saved !== null ? JSON.parse(saved) : true;
+  if (saved === null) return false;
+  try {
+    return JSON.parse(saved) === true;
+  } catch {
+    return false;
+  }
 };
 
 export const setVoiceEnabled = (enabled: boolean): void => {

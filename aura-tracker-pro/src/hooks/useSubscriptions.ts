@@ -11,8 +11,6 @@ import {
 import api from "@/lib/axios";
 import { useAuth } from "@/hooks/useAuth";
 import { SubscriptionInput } from "@/schemas/subscriptionSchema";
-import { useAppDispatch } from "@/redux";
-import { playSound } from "@/features/auth/notificationSoundSlice";
 
 
 // Define Subscription type
@@ -89,7 +87,6 @@ export const useSubscriptions = () => {
 export const useSeedSubscriptions = () => {
   const queryClient = useQueryClient();
   const { user } = useAuth();
-  const dispatch = useAppDispatch();
 
   return useMutation({
     mutationFn: async () => {
@@ -101,7 +98,6 @@ export const useSeedSubscriptions = () => {
       queryClient.invalidateQueries({
         queryKey: ["subscription-stats", user?._id],
       });
-      dispatch(playSound());
     },
   });
 };
@@ -123,7 +119,6 @@ export const useSubscriptionStats = () => {
 export const useCreateSubscription = () => {
   const queryClient = useQueryClient();
   const { user } = useAuth();
-  const dispatch = useAppDispatch();
 
   return useMutation({
     mutationFn: async (data: SubscriptionInput) => {
@@ -135,7 +130,6 @@ export const useCreateSubscription = () => {
       queryClient.invalidateQueries({
         queryKey: ["subscription-stats", user?._id],
       });
-      dispatch(playSound());
     },
   });
 };
@@ -143,7 +137,6 @@ export const useCreateSubscription = () => {
 export const useUpdateSubscription = () => {
   const queryClient = useQueryClient();
   const { user } = useAuth();
-  const dispatch = useAppDispatch();
 
   return useMutation({
     mutationFn: async ({
@@ -161,7 +154,6 @@ export const useUpdateSubscription = () => {
       queryClient.invalidateQueries({
         queryKey: ["subscription-stats", user?._id],
       });
-      dispatch(playSound());
     },
   });
 };
@@ -169,7 +161,6 @@ export const useUpdateSubscription = () => {
 export const useDeleteSubscription = () => {
   const queryClient = useQueryClient();
   const { user } = useAuth();
-  const dispatch = useAppDispatch();
 
   return useMutation({
     mutationFn: async (id: string) => {
@@ -181,7 +172,6 @@ export const useDeleteSubscription = () => {
       queryClient.invalidateQueries({
         queryKey: ["subscription-stats", user?._id],
       });
-      dispatch(playSound());
     },
   });
 };

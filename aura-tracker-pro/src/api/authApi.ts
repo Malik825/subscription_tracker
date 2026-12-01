@@ -35,6 +35,12 @@ interface ResetPasswordData {
   newPassword: string;
 }
 
+interface VerifyPaymentPayload {
+  gateway: "stripe" | "paystack";
+  sessionId?: string;
+  reference?: string;
+}
+
 export const authApi = createApi({
   reducerPath: "authApi",
   baseQuery: fetchBaseQuery({
@@ -60,6 +66,18 @@ export const authApi = createApi({
         method: "POST",
         body: { token },
       }),
+      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          if (data?.data?.user) {
+            dispatch(
+              authApi.util.upsertQueryData("checkAuth", undefined, data)
+            );
+          }
+        } catch {
+          // Handled by component
+        }
+      },
       invalidatesTags: ["User"],
     }),
 
@@ -69,6 +87,18 @@ export const authApi = createApi({
         method: "POST",
         body: data,
       }),
+      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          if (data?.data?.user) {
+            dispatch(
+              authApi.util.upsertQueryData("checkAuth", undefined, data)
+            );
+          }
+        } catch {
+          // Handled by component
+        }
+      },
       invalidatesTags: ["User"],
     }),
 
@@ -77,6 +107,14 @@ export const authApi = createApi({
         url: "/auth/logout",
         method: "POST",
       }),
+      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+        try {
+          await queryFulfilled;
+          dispatch(authApi.util.resetApiState());
+        } catch {
+          // Handled by component
+        }
+      },
       invalidatesTags: ["User"],
     }),
 
@@ -107,6 +145,27 @@ export const authApi = createApi({
       }),
     }),
 
+    verifyPayment: builder.mutation<AuthResponse, VerifyPaymentPayload>({
+      query: (body) => ({
+        url: "/payments/verify",
+        method: "POST",
+        body,
+      }),
+      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          if (data?.data?.user) {
+            dispatch(
+              authApi.util.upsertQueryData("checkAuth", undefined, data)
+            );
+          }
+        } catch {
+          // Handled by caller
+        }
+      },
+      invalidatesTags: ["User", "Settings"],
+    }),
+
     forgotPassword: builder.mutation<MessageResponse, string>({
       query: (email) => ({
         url: "/auth/forgot-password",
@@ -135,6 +194,7 @@ export const {
   useUpgradeUserMutation,
   useCreateStripeCheckoutMutation,
   useInitializePaystackMutation,
+  useVerifyPaymentMutation,
   useForgotPasswordMutation,
   useResetPasswordMutation,
 } = authApi;
