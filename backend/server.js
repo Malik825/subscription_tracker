@@ -40,16 +40,44 @@ if (NODE_ENV === "production") {
   console.log("✓ Trust proxy enabled for production");
 }
 
-const allowedOrigins = [FRONTEND_URL].filter(Boolean);
+const normalizeOrigin = (url) => (url ? url.trim().replace(/\/$/, "") : "");
+
+const buildAllowedOrigins = () => {
+  const origins = new Set([
+    "https://smartauratracker.com",
+    "https://www.smartauratracker.com",
+  ]);
+
+  if (FRONTEND_URL) {
+    for (const raw of FRONTEND_URL.split(",")) {
+      const normalized = normalizeOrigin(raw);
+      if (!normalized) continue;
+      origins.add(normalized);
+      if (normalized.startsWith("https://www.")) {
+        origins.add(normalized.replace("https://www.", "https://"));
+      } else if (normalized.startsWith("https://")) {
+        origins.add(normalized.replace("https://", "https://www."));
+      }
+    }
+  }
+
+  return Array.from(origins);
+};
+
+const allowedOrigins = buildAllowedOrigins();
 
 app.use(
   cors({
     origin: (origin, callback) => {
       if (!origin) return callback(null, true);
-      if (allowedOrigins.indexOf(origin) !== -1 || NODE_ENV === "development") {
+      const normalizedOrigin = normalizeOrigin(origin);
+      if (
+        allowedOrigins.includes(normalizedOrigin) ||
+        NODE_ENV === "development"
+      ) {
         callback(null, true);
       } else {
-        callback(new Error("Not allowed by CORS"));
+        callback(new Error(`Not allowed by CORS: ${origin}`));
       }
     },
     credentials: true,

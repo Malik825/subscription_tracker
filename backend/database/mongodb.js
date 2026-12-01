@@ -10,14 +10,19 @@ if (!DB_URI) {
 
 const connectDB = async () => {
   try {
-    // Windows / local ISP routers frequently time out on SRV/TXT lookups for mongodb+srv://
-    if (DB_URI.startsWith("mongodb+srv://")) {
+    // Only override DNS on local Windows dev where ISP routers time out on SRV/TXT lookups.
+    // Never override container DNS in production (e.g. Render Linux containers).
+    if (
+      NODE_ENV !== "production" &&
+      process.platform === "win32" &&
+      DB_URI.startsWith("mongodb+srv://")
+    ) {
       dns.setServers(["8.8.8.8", "1.1.1.1"]);
     }
 
     console.log("Connecting to MongoDB...");
     await mongoose.connect(DB_URI, {
-      serverSelectionTimeoutMS: 10000,
+      serverSelectionTimeoutMS: 20000,
     });
     console.log(`✓ MongoDB connected successfully in ${NODE_ENV} mode`);
   } catch (err) {
