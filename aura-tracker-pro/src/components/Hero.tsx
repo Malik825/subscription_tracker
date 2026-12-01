@@ -2,10 +2,8 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
-  ArrowRight,
   Plus,
   Play,
-  Star,
   Zap,
   LayoutDashboard,
   CreditCard,
@@ -43,28 +41,12 @@ export const Hero = () => {
 
   return (
     <section className="relative overflow-hidden pt-24 pb-16 sm:pt-32 sm:pb-20 lg:pt-36 lg:pb-24">
-      {/* Subtle sweeping teal atmospheric glow behind tablet */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-10 right-[-10%] -z-10 h-[520px] w-[620px] rounded-full bg-primary/15 blur-[130px]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-20 left-[15%] -z-10 h-[320px] w-[420px] rounded-full bg-primary/10 blur-[120px]"
-      />
-
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
           {/* Left Column */}
           <div className="lg:col-span-5 space-y-6">
-            {/* Subtle status pill */}
-            <div className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-card/80 px-3.5 py-1.5 text-xs font-medium text-muted-foreground backdrop-blur-sm">
-              <span className="h-2 w-2 rounded-full bg-primary" />
-              <span>Take control of your subscriptions</span>
-            </div>
-
-            <h1 className="text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-[3.35rem] leading-[1.08]">
-              Every recurring bill, trial, and shared plan —{" "}
+            <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-[3.35rem] leading-[1.08]">
+              Every recurring bill, trial, and shared plan{" "}
               <span className="text-primary">in one clear view.</span>
             </h1>
 
@@ -84,7 +66,6 @@ export const Hero = () => {
                       className="w-full sm:w-auto h-12 rounded-xl px-6 text-sm font-semibold"
                     >
                       Open Dashboard
-                      <ArrowRight className="h-4 w-4" />
                     </Button>
                   </Link>
                   <Link to="/subscriptions">
@@ -106,7 +87,6 @@ export const Hero = () => {
                       className="w-full sm:w-auto h-12 rounded-xl px-6 text-sm font-semibold"
                     >
                       Create Free Account
-                      <ArrowRight className="h-4 w-4" />
                     </Button>
                   </Link>
                   <a href="#features">
@@ -122,44 +102,13 @@ export const Hero = () => {
                 </>
               )}
             </div>
-
-            {/* Compact Trust Row */}
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-xs text-muted-foreground">
-              <div className="flex items-center gap-2.5">
-                <div className="flex -space-x-2">
-                  {["SM", "AK", "JD", "ER"].map((initials, idx) => (
-                    <span
-                      key={initials}
-                      className={cn(
-                        "flex h-7 w-7 items-center justify-center rounded-full border-2 border-background text-[10px] font-bold text-primary-foreground",
-                        idx % 2 === 0 ? "bg-primary" : "bg-sky-500"
-                      )}
-                    >
-                      {initials}
-                    </span>
-                  ))}
-                </div>
-                <span>
-                  Trusted by <strong className="text-foreground">10,000+</strong>{" "}
-                  users
-                </span>
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                <span>
-                  <strong className="text-foreground">4.8/5</strong> from happy
-                  users
-                </span>
-              </div>
-            </div>
           </div>
 
           {/* Right Column: Tablet Dashboard Mockup */}
           <div className="lg:col-span-7">
             <div className="relative mx-auto max-w-2xl lg:max-w-none">
               {/* Outer Tablet Bezel */}
-              <div className="rounded-[24px] border border-primary/25 bg-card/95 p-2.5 sm:p-3.5 shadow-2xl shadow-primary/10 backdrop-blur-xl">
+              <div className="rounded-[24px] border border-border bg-card/95 p-2.5 sm:p-3.5 shadow-xl shadow-black/5">
                 <div className="grid grid-cols-1 sm:grid-cols-12 overflow-hidden rounded-[16px] border border-border/80 bg-background">
                   {/* Mini Sidebar */}
                   <div className="hidden sm:flex sm:col-span-3 flex-col justify-between border-r border-border/70 bg-sidebar p-3.5">
@@ -426,7 +375,7 @@ export const Hero = () => {
                         to={isAuthenticated ? "/notifications" : "/auth?mode=signup"}
                         className="shrink-0 text-[11px] font-semibold text-primary hover:underline"
                       >
-                        View Details →
+                        View trials
                       </Link>
                     </div>
                   </div>

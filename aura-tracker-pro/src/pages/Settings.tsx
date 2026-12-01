@@ -63,10 +63,15 @@ export default function Settings() {
     const { announce, vibrate, isMobile } = useMobileVoiceFeedback();
     const { toast } = useToast();
 
-    // Load settings from localStorage
+    // Load settings from localStorage (voice announcements default OFF)
     const [voiceEnabled, setVoiceEnabled] = useState(() => {
         const saved = localStorage.getItem('voiceEnabled');
-        return saved !== null ? JSON.parse(saved) : true;
+        if (saved === null) return false;
+        try {
+            return JSON.parse(saved) === true;
+        } catch {
+            return false;
+        }
     });
 
     const [soundEnabled, setSoundEnabled] = useState(() => {
@@ -275,13 +280,13 @@ export default function Settings() {
     };
 
     return (
-        <div className="min-h-screen aura-bg">
-            <div className="p-8">
-                <div className="space-y-6 animate-fade-in">
+        <div className="min-h-screen bg-background">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+                <div>
                     {/* Header */}
                     <div>
-                        <h1 className="text-3xl font-bold gradient-text">Settings</h1>
-                        <p className="text-muted-foreground mt-1">
+                        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Settings</h1>
+                        <p className="text-sm text-muted-foreground mt-0.5">
                             Manage your account preferences and application settings
                         </p>
                     </div>

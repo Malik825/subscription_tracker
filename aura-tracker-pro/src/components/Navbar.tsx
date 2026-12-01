@@ -10,7 +10,6 @@ import {
   LogOut,
   Menu,
   X,
-  ArrowRight,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -72,7 +71,7 @@ export function Navbar() {
           className="flex items-center gap-2.5 shrink-0 group"
           onClick={() => setMobileMenuOpen(false)}
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-md shadow-primary/25 transition-transform duration-200 group-hover:scale-105">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
             <Zap className="h-5 w-5" />
           </div>
           <span className="text-lg font-bold tracking-tight text-foreground">
@@ -188,7 +187,6 @@ export function Navbar() {
               <Link to="/auth?mode=signup">
                 <Button size="sm" className="h-9 rounded-lg px-4 font-semibold">
                   Get Started
-                  <ArrowRight className="h-3.5 w-3.5" />
                 </Button>
               </Link>
             </div>

@@ -14,7 +14,6 @@ import {
   Users,
   PanelLeftClose,
   PanelLeftOpen,
-  ArrowUpRight,
 } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
 import { Button } from "@/components/ui/button";
@@ -86,26 +85,19 @@ export function Sidebar({
         to={item.path}
         title={collapsed ? item.label : undefined}
         className={cn(
-          "group relative flex items-center rounded-lg text-sm font-medium transition-colors duration-150",
+          "flex items-center rounded-lg text-sm font-medium transition-colors duration-150",
           collapsed ? "h-10 w-10 mx-auto justify-center" : "h-10 px-3 gap-3",
           isActive
-            ? "bg-primary/12 text-primary"
-            : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+            ? "bg-primary/10 text-primary font-semibold"
+            : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground"
         )}
       >
-        {isActive && !collapsed && (
-          <span
-            aria-hidden="true"
-            className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-[3px] rounded-r-full bg-primary"
-          />
-        )}
-
         <item.icon
           className={cn(
             "h-[18px] w-[18px] shrink-0 transition-colors",
             isActive
               ? "text-primary"
-              : "text-muted-foreground group-hover:text-sidebar-foreground"
+              : "text-muted-foreground"
           )}
         />
 
@@ -192,7 +184,7 @@ export function Sidebar({
       <nav className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-4 space-y-6 scrollbar-thin">
         <div>
           {!collapsed && (
-            <p className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+            <p className="px-3 mb-1.5 text-xs font-medium text-muted-foreground/75">
               Overview
             </p>
           )}
@@ -201,7 +193,7 @@ export function Sidebar({
 
         <div>
           {!collapsed && (
-            <p className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+            <p className="px-3 mb-1.5 text-xs font-medium text-muted-foreground/75">
               Workspace
             </p>
           )}
@@ -212,7 +204,7 @@ export function Sidebar({
       {/* Bottom Section: Upgrade + Account */}
       <div className="shrink-0 border-t border-sidebar-border p-3 space-y-3">
         {!collapsed && user?.plan === "free" && (
-          <div className="rounded-xl border border-primary/25 bg-primary/[0.06] p-3.5 space-y-2.5">
+          <div className="rounded-xl border border-border bg-card/60 p-3.5 space-y-2.5">
             <div>
               <p className="text-xs font-semibold text-foreground">
                 Upgrade to Pro
@@ -228,7 +220,6 @@ export function Sidebar({
               className="w-full h-8 text-xs font-semibold"
             >
               Upgrade
-              <ArrowUpRight className="h-3.5 w-3.5" />
             </Button>
           </div>
         )}

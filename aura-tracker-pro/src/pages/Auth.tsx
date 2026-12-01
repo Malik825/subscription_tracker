@@ -5,16 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Mail,
-  Lock,
-  User,
-  ArrowRight,
-  Eye,
-  EyeOff,
-  CheckCircle2,
-  MailCheck,
-} from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -25,7 +16,6 @@ import {
 } from "@/schemas/auth";
 import { useLoginMutation, useRegisterMutation } from "@/api/authApi";
 import { useAuth } from "@/hooks/useAuth";
-import { useMobileVoiceFeedback } from "@/hooks/useMobileVoiceFeedback";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 
 function isFetchBaseQueryError(
@@ -73,7 +63,6 @@ export default function Auth() {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { isAuthenticated, isLoading: isCheckingAuth } = useAuth();
-  const { notifyMobile, vibrate, isMobile } = useMobileVoiceFeedback();
 
   const [login, { isLoading: isLoginLoading }] = useLoginMutation();
   const [registerUser, { isLoading: isRegisterLoading }] = useRegisterMutation();
@@ -118,7 +107,6 @@ export default function Auth() {
     setIsLogin(loginMode);
     setRegisteredEmail(null);
     setSearchParams({ mode: loginMode ? "signin" : "signup" }, { replace: true });
-    if (isMobile) vibrate("select");
     reset();
   };
 
@@ -130,15 +118,9 @@ export default function Auth() {
           password: data.password,
         }).unwrap();
 
-        await notifyMobile("Access granted. Welcome to your dashboard.", {
-          withSound: true,
-          withHaptic: true,
-          hapticPattern: "success",
-        });
-
         toast({
-          title: "Welcome back!",
-          description: "You have successfully signed in.",
+          title: "Signed in",
+          description: "Welcome back to SmartAuraTracker.",
         });
 
         navigate("/dashboard");
@@ -150,17 +132,8 @@ export default function Auth() {
           email: registerData.email.trim(),
         }).unwrap();
 
-        await notifyMobile(
-          "Account created successfully. Please check your email to verify your identity.",
-          {
-            withSound: true,
-            withHaptic: true,
-            hapticPattern: "success",
-          }
-        );
-
         toast({
-          title: "Account created!",
+          title: "Account created",
           description:
             "Check your inbox (and spam folder) for your verification link.",
         });
@@ -175,19 +148,16 @@ export default function Auth() {
         errorMessage = error.data.message;
       } else if (isFetchBaseQueryError(error)) {
         errorMessage =
-          "status" in error ? `Request failed (${error.status})` : "An error occurred";
+          "status" in error
+            ? `Request failed (${error.status})`
+            : "An error occurred";
       } else if (error instanceof Error) {
         errorMessage = error.message;
       }
 
-      await notifyMobile(errorMessage, {
-        withSound: false,
-        withHaptic: false,
-      });
-
       toast({
         variant: "destructive",
-        title: isLogin ? "Sign In Failed" : "Registration Failed",
+        title: isLogin ? "Sign in failed" : "Registration failed",
         description: errorMessage,
       });
     }
@@ -199,79 +169,60 @@ export default function Auth() {
         isLogin ? (
           <>
             Welcome back to{" "}
-            <span className="gradient-text">SmartAuraTracker</span>
+            <span className="text-primary">SmartAuraTracker</span>
           </>
         ) : (
           <>
-            Take control of every{" "}
-            <span className="gradient-text">recurring payment</span>
+            Track every{" "}
+            <span className="text-primary">recurring payment</span>
           </>
         )
       }
       subtitle={
         isLogin
-          ? "Sign in to review upcoming renewals, chat with your AI spend assistant, and keep your subscriptions on track."
-          : "Create your free account in seconds. Track trials, scan receipts, and split shared plans effortlessly."
+          ? "Review upcoming renewals, check monthly spend, and manage active plans."
+          : "Create a free account to track trials, scan receipts, and split shared plans."
       }
-      onBackClick={() => isMobile && vibrate("tap")}
     >
-      <div className="rounded-2xl border border-border/70 bg-card/85 p-6 sm:p-8 shadow-xl backdrop-blur-xl">
+      <div className="rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-sm">
         {registeredEmail ? (
-          <div className="text-center space-y-5 py-2 animate-scale-in">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/15 text-primary">
-              <MailCheck className="h-8 w-8" />
-            </div>
+          <div className="space-y-5 py-2">
             <div className="space-y-2">
-              <h2 className="text-2xl font-bold tracking-tight">
-                Verify your email
+              <h2 className="text-2xl font-bold tracking-tight text-foreground">
+                Check your email
               </h2>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 We sent a verification link to{" "}
                 <span className="font-semibold text-foreground">
                   {registeredEmail}
                 </span>
-                . Click the link in your inbox (or spam folder) to activate your
-                account and sign in automatically.
+                . Open the link in your inbox or spam folder to activate your
+                account.
               </p>
             </div>
-            <div className="rounded-xl border border-border/60 bg-muted/40 p-3.5 text-left text-xs text-muted-foreground space-y-1.5">
-              <p className="flex items-center gap-2 font-medium text-foreground">
-                <CheckCircle2 className="h-4 w-4 text-primary shrink-0" />
-                Verification link is valid for 24 hours
-              </p>
-              <p className="pl-6">
-                Once verified, you'll be signed in and redirected straight to your
-                dashboard.
-              </p>
-            </div>
+            <p className="rounded-xl border border-border bg-muted/40 p-3.5 text-xs text-muted-foreground leading-relaxed">
+              The link expires in 24 hours. Once verified, you will be signed in
+              and sent to your dashboard.
+            </p>
             <Button
               type="button"
-              variant="glow"
               size="lg"
-              className="w-full"
+              className="w-full h-11 shadow-none hover:scale-100 font-semibold"
               onClick={() => toggleAuthMode(true)}
             >
-              Continue to Sign In
-              <ArrowRight className="h-4 w-4" />
+              Continue to sign in
             </Button>
           </div>
         ) : (
           <div className="space-y-6">
             {/* Header */}
-            <div className="text-center space-y-1.5">
-              <h2 className="text-2xl font-bold tracking-tight">
-                {isLogin ? "Sign in to your account" : "Create your free account"}
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                {isLogin
-                  ? "Enter your credentials to access your dashboard"
-                  : "Start tracking subscriptions & free trials today"}
-              </p>
-            </div>
+            <h2 className="text-2xl font-bold tracking-tight text-foreground">
+              {isLogin ? "Sign in" : "Create account"}
+            </h2>
 
             {/* Mode Switcher */}
             <div
-              className="grid grid-cols-2 rounded-xl bg-muted/70 p-1 border border-border/60"
+              className="grid grid-cols-2 rounded-xl bg-muted/70 p-1 border border-border/70"
               role="tablist"
               aria-label="Authentication mode"
             >
@@ -281,13 +232,13 @@ export default function Auth() {
                 aria-selected={isLogin}
                 onClick={() => toggleAuthMode(true)}
                 className={cn(
-                  "py-2 text-sm font-medium rounded-lg transition-all duration-200",
+                  "py-2 text-sm font-medium rounded-lg transition-colors duration-150",
                   isLogin
-                    ? "bg-primary text-primary-foreground shadow-sm"
+                    ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
-                Sign In
+                Sign in
               </button>
               <button
                 type="button"
@@ -295,13 +246,13 @@ export default function Auth() {
                 aria-selected={!isLogin}
                 onClick={() => toggleAuthMode(false)}
                 className={cn(
-                  "py-2 text-sm font-medium rounded-lg transition-all duration-200",
+                  "py-2 text-sm font-medium rounded-lg transition-colors duration-150",
                   !isLogin
-                    ? "bg-primary text-primary-foreground shadow-sm"
+                    ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
-                Create Account
+                Create account
               </button>
             </div>
 
@@ -313,21 +264,17 @@ export default function Auth() {
             >
               {!isLogin && (
                 <div className="space-y-1.5">
-                  <Label htmlFor="username">Full Name</Label>
-                  <div className="relative">
-                    <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                    <Input
-                      id="username"
-                      autoComplete="name"
-                      placeholder="Alex Morgan"
-                      {...registerForm("username")}
-                      className={cn(
-                        "pl-10 h-11",
-                        errors.username &&
-                          "border-destructive focus-visible:ring-destructive"
-                      )}
-                    />
-                  </div>
+                  <Label htmlFor="username">Full name</Label>
+                  <Input
+                    id="username"
+                    autoComplete="name"
+                    {...registerForm("username")}
+                    className={cn(
+                      "h-11",
+                      errors.username &&
+                        "border-destructive focus-visible:ring-destructive"
+                    )}
+                  />
                   {errors.username && (
                     <p className="text-xs text-destructive">
                       {errors.username.message}
@@ -337,22 +284,19 @@ export default function Auth() {
               )}
 
               <div className="space-y-1.5">
-                <Label htmlFor="email">Email Address</Label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    id="email"
-                    type="email"
-                    autoComplete="email"
-                    placeholder="you@example.com"
-                    {...registerForm("email")}
-                    className={cn(
-                      "pl-10 h-11",
-                      errors.email &&
-                        "border-destructive focus-visible:ring-destructive"
-                    )}
-                  />
-                </div>
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="name@example.com"
+                  {...registerForm("email")}
+                  className={cn(
+                    "h-11",
+                    errors.email &&
+                      "border-destructive focus-visible:ring-destructive"
+                  )}
+                />
                 {errors.email && (
                   <p className="text-xs text-destructive">
                     {errors.email.message}
@@ -367,22 +311,19 @@ export default function Auth() {
                     <Link
                       to="/forgot-password"
                       className="text-xs font-medium text-primary hover:underline"
-                      onClick={() => isMobile && vibrate("tap")}
                     >
                       Forgot password?
                     </Link>
                   )}
                 </div>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     id="password"
                     type={showPassword ? "text" : "password"}
                     autoComplete={isLogin ? "current-password" : "new-password"}
-                    placeholder="••••••••"
                     {...registerForm("password")}
                     className={cn(
-                      "pl-10 pr-10 h-11",
+                      "pr-10 h-11",
                       errors.password &&
                         "border-destructive focus-visible:ring-destructive"
                     )}
@@ -390,11 +331,8 @@ export default function Auth() {
                   <button
                     type="button"
                     aria-label={showPassword ? "Hide password" : "Show password"}
-                    onClick={() => {
-                      setShowPassword((prev) => !prev);
-                      if (isMobile) vibrate("tap");
-                    }}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors duration-150"
                   >
                     {showPassword ? (
                       <EyeOff className="h-4 w-4" />
@@ -412,7 +350,7 @@ export default function Auth() {
                         <div
                           key={level}
                           className={cn(
-                            "h-1.5 rounded-full transition-colors",
+                            "h-1.5 rounded-full transition-colors duration-150",
                             passwordStrength.score >= level
                               ? passwordStrength.color
                               : "bg-muted"
@@ -421,7 +359,7 @@ export default function Auth() {
                       ))}
                     </div>
                     <p className="text-[11px] text-muted-foreground">
-                      Password strength:{" "}
+                      Strength:{" "}
                       <span className="font-medium text-foreground">
                         {passwordStrength.label}
                       </span>
@@ -438,17 +376,15 @@ export default function Auth() {
 
               {!isLogin && (
                 <div className="space-y-1.5">
-                  <Label htmlFor="confirmPassword">Confirm Password</Label>
+                  <Label htmlFor="confirmPassword">Confirm password</Label>
                   <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
                       id="confirmPassword"
                       type={showConfirmPassword ? "text" : "password"}
                       autoComplete="new-password"
-                      placeholder="••••••••"
                       {...registerForm("confirmPassword")}
                       className={cn(
-                        "pl-10 pr-10 h-11",
+                        "pr-10 h-11",
                         errors.confirmPassword &&
                           "border-destructive focus-visible:ring-destructive"
                       )}
@@ -460,11 +396,8 @@ export default function Auth() {
                           ? "Hide confirm password"
                           : "Show confirm password"
                       }
-                      onClick={() => {
-                        setShowConfirmPassword((prev) => !prev);
-                        if (isMobile) vibrate("tap");
-                      }}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                      onClick={() => setShowConfirmPassword((prev) => !prev)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors duration-150"
                     >
                       {showConfirmPassword ? (
                         <EyeOff className="h-4 w-4" />
@@ -483,8 +416,7 @@ export default function Auth() {
 
               <Button
                 type="submit"
-                className="w-full h-11 mt-2"
-                variant="glow"
+                className="w-full h-11 mt-2 shadow-none hover:scale-100 font-semibold"
                 size="lg"
                 disabled={isLoading}
               >
@@ -493,24 +425,25 @@ export default function Auth() {
                     <span className="h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />
                     {isLogin ? "Signing in..." : "Creating account..."}
                   </span>
+                ) : isLogin ? (
+                  "Sign in"
                 ) : (
-                  <span className="flex items-center gap-2">
-                    {isLogin ? "Sign In" : "Create Free Account"}
-                    <ArrowRight className="h-4 w-4" />
-                  </span>
+                  "Create account"
                 )}
               </Button>
             </form>
 
             {/* Footer switcher */}
             <p className="text-center text-xs text-muted-foreground">
-              {isLogin ? "Don't have an account? " : "Already have an account? "}
+              {isLogin
+                ? "Don't have an account? "
+                : "Already have an account? "}
               <button
                 type="button"
                 onClick={() => toggleAuthMode(!isLogin)}
                 className="font-semibold text-primary hover:underline"
               >
-                {isLogin ? "Create one free" : "Sign in"}
+                {isLogin ? "Create one" : "Sign in"}
               </button>
             </p>
           </div>

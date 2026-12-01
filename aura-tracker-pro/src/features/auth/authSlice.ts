@@ -67,6 +67,13 @@ const authSlice = createSlice({
         state.user = action.payload.data.user;
       }
     );
+    builder.addMatcher(
+      authApi.endpoints.verifyPayment.matchFulfilled,
+      (state, action) => {
+        state.user = action.payload.data.user;
+        state.isAuthenticated = true;
+      }
+    );
   },
 });
 

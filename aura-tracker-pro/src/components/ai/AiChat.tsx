@@ -102,12 +102,6 @@ export function AiChat() {
     scrollToBottom();
   }, [messages]);
 
-  // Announce welcome message on mount
-  useEffect(() => {
-    const welcomeMessage = messages[0].content;
-    announce(welcomeMessage);
-  }, []); // Only run once on mount
-
   // Show voice error if any
   useEffect(() => {
     if (voiceError) {

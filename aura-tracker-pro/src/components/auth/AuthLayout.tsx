@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Zap, Users, ScanLine, BellRing } from "lucide-react";
+import { ArrowLeft, Zap } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 interface AuthLayoutProps {
@@ -10,21 +10,22 @@ interface AuthLayoutProps {
   onBackClick?: () => void;
 }
 
-const brandHighlights = [
+const highlights = [
   {
-    icon: BellRing,
-    title: "Renewal & trial alerts",
-    description: "Reminders 7, 3, and 1 day before a subscription or trial bills.",
+    title: "Renewal & trial reminders",
+    description: "Alerts 7, 3, and 1 day before a subscription or trial bills.",
   },
   {
-    icon: Users,
-    title: "Family sharing & splits",
-    description: "Split shared plans fairly and track who has paid each cycle.",
+    title: "Family cost splits",
+    description: "Divide shared plans and track cycle payments per member.",
   },
   {
-    icon: ScanLine,
-    title: "Receipt OCR capture",
+    title: "Receipt scanning",
     description: "Upload a receipt to fill in price, currency, and renewal date.",
+  },
+  {
+    title: "Spend breakdown",
+    description: "View monthly totals, category share, and billing cadence.",
   },
 ];
 
@@ -40,19 +41,19 @@ export function AuthLayout({
       <aside className="hidden lg:flex lg:w-[46%] xl:w-1/2 flex-col justify-between p-12 border-r border-border bg-muted/20">
         {/* Top Brand + Back */}
         <div className="flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2.5 group">
+          <Link to="/" className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
               <Zap className="h-5 w-5" />
             </div>
             <span className="text-lg font-bold tracking-tight text-foreground">
-              SmartAuraTracker
+              SmartAura<span className="text-primary">Tracker</span>
             </span>
           </Link>
 
           <Link
             to="/"
             onClick={onBackClick}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Home
@@ -68,26 +69,18 @@ export function AuthLayout({
             {subtitle}
           </p>
 
-          <div className="space-y-3">
-            {brandHighlights.map((item) => (
-              <div
-                key={item.title}
-                className="flex items-start gap-3.5 rounded-xl border border-border bg-card p-4"
-              >
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                  <item.icon className="h-4 w-4" />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-foreground">
-                    {item.title}
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
-                    {item.description}
-                  </p>
-                </div>
+          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6 border-t border-border/70 pt-8">
+            {highlights.map((item) => (
+              <div key={item.title}>
+                <dt className="text-sm font-semibold text-foreground">
+                  {item.title}
+                </dt>
+                <dd className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                  {item.description}
+                </dd>
               </div>
             ))}
-          </div>
+          </dl>
         </div>
 
         {/* Bottom Copyright */}
@@ -99,12 +92,12 @@ export function AuthLayout({
       {/* Right Form Panel */}
       <div className="flex-1 flex flex-col min-h-screen">
         {/* Top utility bar */}
-        <div className="flex items-center justify-between px-5 py-4 sm:px-8">
+        <div className="flex items-center justify-between px-6 py-4 sm:px-8">
           <div className="flex items-center gap-3 lg:hidden">
             <Link
               to="/"
               onClick={onBackClick}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Home
@@ -115,18 +108,18 @@ export function AuthLayout({
         </div>
 
         {/* Main Centered Content */}
-        <div className="flex-1 flex items-center justify-center px-5 pb-12 pt-2 sm:px-8">
+        <div className="flex-1 flex items-center justify-center px-6 pb-12 pt-2 sm:px-8">
           <div className="w-full max-w-md">
             {/* Mobile Brand Header */}
             <Link
               to="/"
-              className="flex lg:hidden items-center justify-center gap-2.5 mb-7"
+              className="flex lg:hidden items-center justify-center gap-2.5 mb-8"
             >
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
                 <Zap className="h-5 w-5" />
               </div>
               <span className="text-lg font-bold tracking-tight text-foreground">
-                SmartAuraTracker
+                SmartAura<span className="text-primary">Tracker</span>
               </span>
             </Link>
 

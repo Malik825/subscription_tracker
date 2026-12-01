@@ -425,24 +425,24 @@ export default function Notifications() {
   };
 
   return (
-    <div className="min-h-screen aura-bg">
-      <div className="p-8">
-        <div className="space-y-6 animate-fade-in">
+    <div className="min-h-screen bg-background">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+        <div>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h1 className="text-3xl font-bold gradient-text">Notifications</h1>
-              <p className="text-muted-foreground mt-1">Stay updated on your subscriptions</p>
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Notifications</h1>
+              <p className="text-sm text-muted-foreground mt-0.5">Stay updated on your renewals and billing events</p>
             </div>
             {unreadCount > 0 && (
-              <Button variant="outline" onClick={handleMarkAllAsRead} className="gap-2">
+              <Button variant="outline" size="sm" onClick={handleMarkAllAsRead} className="gap-2">
                 <Check className="h-4 w-4" />
                 Mark all as read
               </Button>
             )}
           </div>
 
-          <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-6">
-            <TabsList className="glass">
+          <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-6 mt-6">
+            <TabsList className="bg-muted">
               <TabsTrigger value="all" className="gap-2">
                 <Bell className="h-4 w-4" />
                 All

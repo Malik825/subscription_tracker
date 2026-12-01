@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
-import { Reveal } from "@/components/Reveal";
 import {
   Zap,
   PieChart,
@@ -153,40 +152,32 @@ export default function Index() {
 
         {/* 3-Column Phone Showcase & Feature List */}
         <section id="features" className="scroll-mt-20 py-20 sm:py-28">
-          <Reveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="grid items-center gap-12 lg:grid-cols-12">
               {/* Left: Mobile App Showcase Image */}
               <div className="lg:col-span-4 flex justify-center">
                 <div className="relative w-full max-w-[320px] sm:max-w-[360px]">
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-6 -z-10 rounded-full bg-primary/20 blur-[90px]"
-                  />
                   <img
                     src={MobileMockup}
                     alt="SmartAuraTracker mobile app showing Netflix and Notion renewal alerts"
-                    className="w-full h-auto object-contain drop-shadow-2xl select-none"
+                    className="w-full h-auto object-contain drop-shadow-xl select-none"
                   />
                 </div>
               </div>
 
               {/* Center: Headline & Copy */}
               <div className="lg:col-span-4 space-y-5 text-center lg:text-left">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-                  More than just tracking
-                </p>
                 <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground leading-tight">
                   A smarter way to manage your recurring costs.
                 </h2>
                 <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
                   Get a complete overview of your subscriptions, reduce
-                  unnecessary expenses, and stay in control — effortlessly.
+                  unnecessary expenses, and stay in control.
                 </p>
                 <div className="pt-1">
                   <Link to={isAuthenticated ? "/dashboard" : "/auth?mode=signup"}>
                     <Button size="lg" className="h-11 rounded-xl px-6 text-sm font-semibold">
                       Explore Features
-                      <ArrowRight className="h-4 w-4" />
                     </Button>
                   </Link>
                 </div>
@@ -214,21 +205,18 @@ export default function Index() {
                 ))}
               </div>
             </div>
-          </Reveal>
+          </div>
         </section>
 
-        {/* How It Works — 3 Simple Steps */}
+        {/* How It Works — 3 Steps */}
         <section
           id="how-it-works"
           className="scroll-mt-20 border-t border-border/60 bg-card/30 py-20 sm:py-24"
         >
-          <Reveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-2xl text-center mb-14">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary mb-2.5">
-                How It Works
-              </p>
               <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
-                Get started in just 3 simple steps
+                Get started in 3 steps
               </h2>
             </div>
 
@@ -255,7 +243,7 @@ export default function Index() {
                 </div>
               ))}
             </div>
-          </Reveal>
+          </div>
         </section>
 
         {/* Pricing Section */}
@@ -263,17 +251,13 @@ export default function Index() {
           id="pricing"
           className="scroll-mt-20 border-t border-border/60 py-20 sm:py-24"
         >
-          <Reveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-2xl text-center mb-12 sm:mb-14">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary mb-2.5">
-                Pricing
-              </p>
               <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground mb-3">
                 Simple, transparent plans
               </h2>
               <p className="text-sm sm:text-base text-muted-foreground">
-                Start free with no card required. Upgrade anytime with Stripe or
-                Paystack.
+                Free for personal tracking. Upgrade anytime.
               </p>
             </div>
 
@@ -284,7 +268,7 @@ export default function Index() {
                   className={cn(
                     "flex flex-col rounded-2xl border p-7 sm:p-8 bg-card",
                     plan.highlighted
-                      ? "border-primary shadow-lg shadow-primary/10"
+                      ? "border-primary"
                       : "border-border"
                   )}
                 >
@@ -335,18 +319,17 @@ export default function Index() {
                       className="w-full h-11 rounded-xl text-sm font-semibold"
                     >
                       {plan.cta}
-                      <ArrowRight className="h-4 w-4" />
                     </Button>
                   </Link>
                 </div>
               ))}
             </div>
-          </Reveal>
+          </div>
         </section>
 
-        {/* Bottom CTA Banner (matching reference curve accent) */}
+        {/* Bottom CTA Banner */}
         <section className="pb-20 pt-4">
-          <Reveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="relative overflow-hidden rounded-2xl border border-primary/25 bg-card p-8 sm:p-12">
               {/* Subtle rising teal trend line accent on right */}
               <svg
@@ -387,8 +370,7 @@ export default function Index() {
                     Ready to take control of your subscriptions?
                   </h2>
                   <p className="mt-2.5 text-sm sm:text-base text-muted-foreground">
-                    Join thousands of users who are already managing their
-                    recurring bills smarter with SmartAuraTracker.
+                    Manage your recurring bills with SmartAuraTracker.
                   </p>
                 </div>
 
@@ -403,18 +385,12 @@ export default function Index() {
                       {isAuthenticated
                         ? "Go to Dashboard"
                         : "Create Free Account"}
-                      <ArrowRight className="h-4 w-4" />
                     </Button>
                   </Link>
-                  {!isAuthenticated && (
-                    <span className="text-xs text-muted-foreground">
-                      No credit card required.
-                    </span>
-                  )}
                 </div>
               </div>
             </div>
-          </Reveal>
+          </div>
         </section>
       </main>
 

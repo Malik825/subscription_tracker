@@ -16,7 +16,7 @@ export function CategoryBreakdown({ className, data }: CategoryBreakdownProps) {
           By Category
         </h3>
         <p className="text-xs text-muted-foreground mt-0.5">
-          Monthly share per category
+          Monthly share
         </p>
       </div>
 

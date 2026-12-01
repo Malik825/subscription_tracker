@@ -23,7 +23,7 @@ export function SpendingChart({ className, data }: SpendingChartProps) {
             Spending Overview
           </h3>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Recurring spend across the last 12 months
+            Past 12 months
           </p>
         </div>
       </div>
@@ -47,7 +47,7 @@ export function SpendingChart({ className, data }: SpendingChartProps) {
             </defs>
             <CartesianGrid
               strokeDasharray="3 3"
-              stroke="hsl(var(--border) / 0.45)"
+              stroke="hsl(var(--border) / 0.3)"
               vertical={false}
             />
             <XAxis

@@ -225,20 +225,19 @@ export default function FamilySharing() {
   }
 
   return (
-    <div className="min-h-screen aura-bg">
-      <div className="p-8">
-        <div className="space-y-6 animate-fade-in">
+    <div className="min-h-screen bg-background">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+        <div>
           {/* Header */}
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-3xl font-bold gradient-text">Family & Team Sharing</h1>
-                <Badge variant="secondary" className="bg-gradient-to-r from-violet-500 to-purple-600 text-white border-0">
-                  <Crown className="h-3 w-3 mr-1" />
+              <div className="flex items-center gap-2.5">
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Family &amp; Team Sharing</h1>
+                <span className="rounded-md bg-primary/15 px-2 py-0.5 text-xs font-semibold text-primary uppercase">
                   Pro
-                </Badge>
+                </span>
               </div>
-              <p className="text-muted-foreground mt-1">Manage shared subscriptions and split costs</p>
+              <p className="text-sm text-muted-foreground mt-0.5">Manage shared subscriptions and split costs</p>
             </div>
             <Dialog open={isCreateGroupOpen} onOpenChange={setIsCreateGroupOpen}>
               <DialogTrigger asChild>
@@ -339,56 +338,56 @@ export default function FamilySharing() {
             <>
               {/* Summary Stats */}
               <div className="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-                <div className="glass rounded-2xl p-6 animate-fade-in">
+                <div className="rounded-2xl bg-card/75 p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-muted-foreground">Total Groups</p>
-                      <h3 className="text-2xl font-bold mt-1">{groups.length}</h3>
+                      <p className="text-xs font-medium text-muted-foreground">Total Groups</p>
+                      <h3 className="text-2xl font-bold tracking-tight text-foreground mt-1">{groups.length}</h3>
                     </div>
-                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/20">
-                      <Users className="h-6 w-6 text-primary" />
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <Users className="h-5 w-5" />
                     </div>
                   </div>
                 </div>
 
-                <div className="glass rounded-2xl p-6 animate-fade-in animation-delay-100">
+                <div className="rounded-2xl bg-card/75 p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-muted-foreground">Total Members</p>
-                      <h3 className="text-2xl font-bold mt-1">
+                      <p className="text-xs font-medium text-muted-foreground">Total Members</p>
+                      <h3 className="text-2xl font-bold tracking-tight text-foreground mt-1">
                         {groups.reduce((acc, g) => acc + (g.memberCount || 0), 0)}
                       </h3>
                     </div>
-                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-green-500/20">
-                      <UserPlus className="h-6 w-6 text-green-500" />
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <UserPlus className="h-5 w-5" />
                     </div>
                   </div>
                 </div>
 
-                <div className="glass rounded-2xl p-6 animate-fade-in animation-delay-200">
+                <div className="rounded-2xl bg-card/75 p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-muted-foreground">Shared Subscriptions</p>
-                      <h3 className="text-2xl font-bold mt-1">
+                      <p className="text-xs font-medium text-muted-foreground">Shared Subscriptions</p>
+                      <h3 className="text-2xl font-bold tracking-tight text-foreground mt-1">
                         {groups.reduce((acc, g) => acc + (g.subscriptionCount || 0), 0)}
                       </h3>
                     </div>
-                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-500/20">
-                      <Shield className="h-6 w-6 text-blue-500" />
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <Shield className="h-5 w-5" />
                     </div>
                   </div>
                 </div>
 
-                <div className="glass rounded-2xl p-6 animate-fade-in animation-delay-300">
+                <div className="rounded-2xl bg-card/75 p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-muted-foreground">Your Monthly Share</p>
-                      <h3 className="text-2xl font-bold mt-1">
+                      <p className="text-xs font-medium text-muted-foreground">Your Monthly Share</p>
+                      <h3 className="text-2xl font-bold tracking-tight text-foreground mt-1">
                         ${groups.reduce((acc, g) => acc + (g.userShare || 0), 0).toFixed(2)}
                       </h3>
                     </div>
-                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-yellow-500/20">
-                      <DollarSign className="h-6 w-6 text-yellow-500" />
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <DollarSign className="h-5 w-5" />
                     </div>
                   </div>
                 </div>
@@ -396,7 +395,7 @@ export default function FamilySharing() {
 
               {/* Main Content Tabs */}
               <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-                <TabsList className="glass">
+                <TabsList className="bg-muted">
                   <TabsTrigger value="groups" className="gap-2">
                     <Users className="h-4 w-4" />
                     My Groups

@@ -5,6 +5,40 @@ import { GROQ_API_KEY } from "../config/env.js";
 // Initialize Groq
 const groq = new Groq({ apiKey: GROQ_API_KEY });
 
+const GROQ_MODEL_CANDIDATES = [
+  process.env.GROQ_MODEL,
+  "openai/gpt-oss-120b",
+  "openai/gpt-oss-20b",
+  "qwen/qwen3.8-27b",
+].filter(Boolean);
+
+const createChatCompletion = async (params) => {
+  let lastError;
+
+  for (const model of GROQ_MODEL_CANDIDATES) {
+    try {
+      return await groq.chat.completions.create({
+        ...params,
+        model,
+      });
+    } catch (error) {
+      lastError = error;
+      const isModelNotFound =
+        error?.status === 404 ||
+        error?.error?.code === "model_not_found" ||
+        String(error?.message || "").includes("model_not_found");
+
+      if (isModelNotFound) {
+        console.warn(`⚠️ Groq model "${model}" unavailable, trying fallback...`);
+        continue;
+      }
+      throw error;
+    }
+  }
+
+  throw lastError;
+};
+
 /**
  * Extract text from image using Tesseract.js (free OCR)
  */
@@ -48,7 +82,7 @@ export const processReceiptImage = async (base64Image, mimeType) => {
     console.log("Extracted text:", extractedText);
 
     // Step 2: Use Groq to analyze the extracted text
-    const completion = await groq.chat.completions.create({
+    const completion = await createChatCompletion({
       messages: [
         {
           role: "system",
@@ -105,7 +139,6 @@ Return ONLY valid JSON in this exact format:
 If you cannot extract certain fields, use reasonable defaults. Always provide at least name and price.`,
         },
       ],
-      model: "llama-3.3-70b-versatile",
       temperature: 0.1,
       max_tokens: 1000,
       response_format: { type: "json_object" },
@@ -261,9 +294,8 @@ Always respond with valid JSON only.`;
       content: userMessage,
     });
 
-    const completion = await groq.chat.completions.create({
+    const completion = await createChatCompletion({
       messages: messages,
-      model: "llama-3.3-70b-versatile",
       temperature: 0.7,
       max_tokens: 2000,
       response_format: { type: "json_object" },

@@ -20,6 +20,10 @@ import userRouter from "./routes/user.route.js";
 import subscriptionRouter from "./routes/subscription.route.js";
 import workflowRouter from "./routes/workflow.route.js";
 import paymentRouter from "./routes/payment.route.js";
+import {
+  handleStripeWebhook,
+  handlePaystackWebhook,
+} from "./controllers/payment.controller.js";
 import aiRoutes from "./routes/ai.route.js";
 import notificationRouter from "./routes/notifications.route.js";
 
@@ -57,17 +61,17 @@ app.use(
 // CRITICAL: Webhook routes MUST come BEFORE express.json()
 // They need raw body for signature verification
 // ============================================
-app.use(
+app.post(
   "/api/v1/payments/stripe/webhook",
   express.raw({ type: "application/json" }),
   webhookRateLimiter,
-  paymentRouter
+  handleStripeWebhook
 );
-app.use(
+app.post(
   "/api/v1/payments/paystack/webhook",
   express.raw({ type: "application/json" }),
   webhookRateLimiter,
-  paymentRouter
+  handlePaystackWebhook
 );
 
 // Now apply JSON parsing for all other routes

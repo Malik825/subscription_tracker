@@ -107,6 +107,7 @@ export const loginUser = async (req, res, next) => {
       httpOnly: true,
       secure: NODE_ENV === "production",
       sameSite: NODE_ENV === "production" ? "none" : "lax",
+      path: "/",
       maxAge: 24 * 60 * 60 * 1000,
     });
 
@@ -152,6 +153,7 @@ export const verifyEmail = async (req, res, next) => {
       httpOnly: true,
       secure: NODE_ENV === "production",
       sameSite: NODE_ENV === "production" ? "none" : "lax",
+      path: "/",
       maxAge: 24 * 60 * 60 * 1000,
     });
 
@@ -173,6 +175,7 @@ export const logoutUser = async (req, res, next) => {
       httpOnly: true,
       secure: NODE_ENV === "production",
       sameSite: NODE_ENV === "production" ? "none" : "lax",
+      path: "/",
     });
     res.status(200).json({ success: true, message: "Logged out successfully" });
   } catch (error) {

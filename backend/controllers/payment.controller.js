@@ -8,6 +8,7 @@ import {
   PAYSTACK_SECRET_KEY,
   PAYSTACK_PLAN_CODE,
   FRONTEND_URL,
+  NODE_ENV,
 } from "../config/env.js";
 
 const stripe = STRIPE_SECRET_KEY ? new Stripe(STRIPE_SECRET_KEY) : null;
@@ -17,6 +18,30 @@ if (!STRIPE_SECRET_KEY) {
     "⚠️  STRIPE_SECRET_KEY is missing. Stripe integration will be disabled."
   );
 }
+
+/**
+ * Resolve the frontend base URL from the incoming request origin so local
+ * dev testing on localhost returns to localhost instead of production (which
+ * would drop the local session cookie).
+ */
+const resolveFrontendBaseUrl = (req) => {
+  const origin = req.headers.origin;
+  const fallback = (FRONTEND_URL || "http://localhost:8080").replace(/\/$/, "");
+
+  if (!origin) return fallback;
+
+  const normalizedOrigin = origin.replace(/\/$/, "");
+  if (normalizedOrigin === fallback) return normalizedOrigin;
+
+  if (
+    NODE_ENV !== "production" &&
+    /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(normalizedOrigin)
+  ) {
+    return normalizedOrigin;
+  }
+
+  return fallback;
+};
 
 /**
  * STRIPE: Create Checkout Session
@@ -35,7 +60,12 @@ export const createStripeSession = async (req, res, next) => {
     }
 
     const { _id, email } = req.user;
-    console.log("🔵 [STRIPE] User:", { userId: _id.toString(), email });
+    const returnBaseUrl = resolveFrontendBaseUrl(req);
+    console.log("🔵 [STRIPE] User:", {
+      userId: _id.toString(),
+      email,
+      returnBaseUrl,
+    });
 
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ["card"],
@@ -46,8 +76,8 @@ export const createStripeSession = async (req, res, next) => {
         },
       ],
       mode: "subscription",
-      success_url: `${FRONTEND_URL}/dashboard?payment=success&gateway=stripe`,
-      cancel_url: `${FRONTEND_URL}/dashboard?payment=cancelled`,
+      success_url: `${returnBaseUrl}/dashboard?payment=success&gateway=stripe&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${returnBaseUrl}/dashboard?payment=cancelled`,
       customer_email: email,
       metadata: {
         userId: _id.toString(),
@@ -188,7 +218,12 @@ export const initializePaystackTransaction = async (req, res, next) => {
     console.log("🟢 [PAYSTACK] Initializing transaction...");
 
     const { _id, email } = req.user;
-    console.log("🟢 [PAYSTACK] User:", { userId: _id.toString(), email });
+    const returnBaseUrl = resolveFrontendBaseUrl(req);
+    console.log("🟢 [PAYSTACK] User:", {
+      userId: _id.toString(),
+      email,
+      returnBaseUrl,
+    });
 
     const response = await axios.post(
       "https://api.paystack.co/transaction/initialize",
@@ -196,7 +231,7 @@ export const initializePaystackTransaction = async (req, res, next) => {
         email: email,
         amount: "150000", // 1500.00 in kobo (for NGN) or pesewas (for GHS)
         plan: PAYSTACK_PLAN_CODE,
-        callback_url: `${FRONTEND_URL}/dashboard?payment=success&gateway=paystack`,
+        callback_url: `${returnBaseUrl}/dashboard?payment=success&gateway=paystack`,
         metadata: {
           userId: _id.toString(),
         },
@@ -340,6 +375,131 @@ export const handlePaystackWebhook = async (req, res, next) => {
     res.status(200).json({ success: true });
   } catch (error) {
     console.error("❌ [PAYSTACK WEBHOOK] Processing error:", error);
+    next(error);
+  }
+};
+
+/**
+ * VERIFY PAYMENT (Client redirect confirmation)
+ * Confirms Stripe session or Paystack transaction server-side so the user is
+ * upgraded immediately upon redirect, even in local dev where webhooks cannot
+ * reach localhost or before an async webhook arrives.
+ */
+export const verifyPayment = async (req, res, next) => {
+  try {
+    const { gateway, sessionId, reference } = req.body;
+    const userId = req.user._id.toString();
+
+    if (gateway === "stripe") {
+      if (!stripe) {
+        return res.status(500).json({
+          success: false,
+          message: "Stripe is not configured.",
+        });
+      }
+      if (!sessionId) {
+        return res.status(400).json({
+          success: false,
+          message: "Missing Stripe session ID.",
+        });
+      }
+
+      const session = await stripe.checkout.sessions.retrieve(sessionId);
+
+      if (
+        session.metadata?.userId &&
+        session.metadata.userId !== userId
+      ) {
+        return res.status(403).json({
+          success: false,
+          message: "Checkout session does not belong to this account.",
+        });
+      }
+
+      const isPaid =
+        session.payment_status === "paid" || session.status === "complete";
+      if (!isPaid) {
+        return res.status(400).json({
+          success: false,
+          message: "Payment has not completed yet.",
+        });
+      }
+
+      const updatedUser = await User.findByIdAndUpdate(
+        userId,
+        { plan: "pro" },
+        { new: true }
+      ).select("-password");
+
+      return res.status(200).json({
+        success: true,
+        message: "Your account has been upgraded to Pro.",
+        data: { user: updatedUser },
+      });
+    }
+
+    if (gateway === "paystack") {
+      if (!PAYSTACK_SECRET_KEY) {
+        return res.status(500).json({
+          success: false,
+          message: "Paystack is not configured.",
+        });
+      }
+      if (!reference) {
+        return res.status(400).json({
+          success: false,
+          message: "Missing Paystack transaction reference.",
+        });
+      }
+
+      const response = await axios.get(
+        `https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`,
+        {
+          headers: {
+            Authorization: `Bearer ${PAYSTACK_SECRET_KEY}`,
+          },
+        }
+      );
+
+      const txData = response.data?.data;
+      if (!txData || txData.status !== "success") {
+        return res.status(400).json({
+          success: false,
+          message: "Paystack transaction was not successful.",
+        });
+      }
+
+      const metadataUserId = txData.metadata?.userId;
+      const customerEmail = txData.customer?.email;
+      if (
+        (metadataUserId && metadataUserId !== userId) ||
+        (!metadataUserId && customerEmail && customerEmail !== req.user.email)
+      ) {
+        return res.status(403).json({
+          success: false,
+          message: "Transaction does not belong to this account.",
+        });
+      }
+
+      const updatedUser = await User.findByIdAndUpdate(
+        userId,
+        { plan: "pro" },
+        { new: true }
+      ).select("-password");
+
+      return res.status(200).json({
+        success: true,
+        message: "Your account has been upgraded to Pro.",
+        data: { user: updatedUser },
+      });
+    }
+
+    return res.status(400).json({
+      success: false,
+      message: "Unsupported payment gateway.",
+    });
+  } catch (error) {
+    console.error("❌ [PAYMENT VERIFY] Error:", error.response?.data || error.message);
     next(error);
   }
 };

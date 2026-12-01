@@ -157,14 +157,13 @@ export default function SharingGroupDetails() {
 
   if (isAuthError) {
     return (
-      <div className="flex items-center justify-center min-h-screen aura-bg">
-        <div className="glass rounded-2xl p-12 max-w-md text-center space-y-4">
-          <div className="text-6xl mb-4">🔐</div>
-          <h2 className="text-2xl font-bold">Authentication Required</h2>
-          <p className="text-muted-foreground">
-            Your session has expired or you're not logged in. Please log in to view this group.
+      <div className="flex items-center justify-center min-h-screen bg-background">
+        <div className="rounded-2xl bg-card/75 border border-border/50 p-8 max-w-md text-center space-y-4">
+          <h2 className="text-xl font-bold tracking-tight text-foreground">Authentication Required</h2>
+          <p className="text-muted-foreground text-sm">
+            Your session has expired or you&apos;re not logged in. Please log in to view this group.
           </p>
-          <div className="pt-4 space-y-2">
+          <div className="pt-2 space-y-2">
             <Button onClick={() => navigate("/auth")} className="w-full gap-2">
               Log In
             </Button>
@@ -182,13 +181,12 @@ export default function SharingGroupDetails() {
     const errorMessage = getErrorMessage(error);
     
     return (
-      <div className="flex items-center justify-center min-h-screen aura-bg">
-        <div className="glass rounded-2xl p-12 max-w-md text-center space-y-4">
-          <div className="text-6xl mb-4">🔒</div>
-          <h2 className="text-2xl font-bold">Access Denied</h2>
-          <p className="text-muted-foreground">{errorMessage}</p>
-          <div className="pt-4">
-            <Button onClick={() => navigate("/family-sharing")} className="gap-2">
+      <div className="flex items-center justify-center min-h-screen bg-background">
+        <div className="rounded-2xl bg-card/75 border border-border/50 p-8 max-w-md text-center space-y-4">
+          <h2 className="text-xl font-bold tracking-tight text-foreground">Access Denied</h2>
+          <p className="text-muted-foreground text-sm">{errorMessage}</p>
+          <div className="pt-2">
+            <Button onClick={() => navigate("/family-sharing")} variant="outline" className="gap-2">
               <ArrowLeft className="h-4 w-4" />
               Back to Groups
             </Button>
@@ -199,9 +197,8 @@ export default function SharingGroupDetails() {
   }
 
   return (
-    <div className="min-h-screen aura-bg">
-      <div className="p-8">
-        <div className="space-y-6 animate-fade-in max-w-7xl mx-auto">
+    <div className="min-h-screen bg-background">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
           {/* Header */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
@@ -213,9 +210,9 @@ export default function SharingGroupDetails() {
                 <ArrowLeft className="h-5 w-5" />
               </Button>
               <div>
-                <h1 className="text-3xl font-bold gradient-text">{group.name}</h1>
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">{group.name}</h1>
                 {group.description && (
-                  <p className="text-muted-foreground mt-1">{group.description}</p>
+                  <p className="text-sm text-muted-foreground mt-0.5">{group.description}</p>
                 )}
               </div>
             </div>
@@ -515,6 +512,5 @@ export default function SharingGroupDetails() {
           </Dialog>
         </div>
       </div>
-    </div>
   );
 }

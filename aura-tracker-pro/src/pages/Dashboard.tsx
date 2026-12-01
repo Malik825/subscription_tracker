@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useMemo } from "react";
 import { Link, useNavigate, useOutletContext } from "react-router-dom";
 import { SpendingChart } from "@/components/SpendingChart";
 import { CategoryBreakdown } from "@/components/CategoryBreakdown";
@@ -10,7 +10,6 @@ import {
   Plus,
   Database,
   Loader2,
-  ArrowRight,
   Clock,
 } from "lucide-react";
 import {
@@ -22,7 +21,6 @@ import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
 import { useSettings } from "@/hooks/use-settings";
-import { useVoiceFeedback } from "@/hooks/use-voice-feedback";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
@@ -33,50 +31,36 @@ export default function Dashboard() {
   const { user } = useAuth();
   const { isPro, isTrial, getPlan } = useSettings();
   const { onUpgradeClick } = useOutletContext<{ onUpgradeClick: () => void }>();
-  const { announce, notify } = useVoiceFeedback();
   const { toast } = useToast();
   const navigate = useNavigate();
-
-  const hasAnnouncedDashboard = useRef(false);
-
-  useEffect(() => {
-    if (stats && !isLoadingStats && !hasAnnouncedDashboard.current) {
-      const monthlySpending = (stats.spending?.totalMonthly || 0).toFixed(2);
-      const activeCount = stats.overview?.active || 0;
-      const upcomingCount = stats.upcomingRenewals?.length || 0;
-      const yearlyTotal = (stats.spending?.totalYearly || 0).toFixed(2);
-
-      announce(
-        `Dashboard loaded. You're spending $${monthlySpending} monthly across ${activeCount} active subscription${activeCount !== 1 ? "s" : ""}. ` +
-          `${upcomingCount} renewal${upcomingCount !== 1 ? "s" : ""} coming up. Yearly total: $${yearlyTotal}.`
-      );
-
-      hasAnnouncedDashboard.current = true;
-    }
-  }, [stats, isLoadingStats, announce]);
 
   const handleSeedData = () => {
     seed(undefined, {
       onSuccess: () => {
-        notify(
-          "Sample subscription data added successfully. Your dashboard is now populated with example subscriptions.",
-          true
-        );
         toast({
           title: "Sample data added",
           description: "Example subscriptions have been added to your account.",
         });
       },
       onError: () => {
-        announce("Failed to seed data. Please try again.");
         toast({
-          title: "Seed Failed",
+          title: "Seed failed",
           description: "Unable to add sample data.",
           variant: "destructive",
         });
       },
     });
   };
+
+  const allSubscriptions = useMemo(() => {
+    return subscriptions?.pages.flatMap((page) => page.data) || [];
+  }, [subscriptions]);
+  const recentSubscriptions = useMemo(() => allSubscriptions.slice(0, 6), [allSubscriptions]);
+
+  const totalMonthly = stats?.spending?.totalMonthly || 0;
+  const totalYearly = stats?.spending?.totalYearly || totalMonthly * 12;
+  const activeCount = stats?.overview?.active || 0;
+  const upcomingCount = stats?.upcomingRenewals?.length || 0;
 
   const spendingData = stats?.spending.byCategory
     ? Object.entries(stats.spending.byCategory).map(
@@ -88,24 +72,45 @@ export default function Dashboard() {
       )
     : [];
 
-  const monthlySpendingData = [
-    { month: "Jan", amount: 245 },
-    { month: "Feb", amount: 268 },
-    { month: "Mar", amount: 284 },
-    { month: "Apr", amount: 276 },
-    { month: "May", amount: 298 },
-    { month: "Jun", amount: 312 },
-    { month: "Jul", amount: 325 },
-    { month: "Aug", amount: 318 },
-    { month: "Sep", amount: 342 },
-    { month: "Oct", amount: 358 },
-    { month: "Nov", amount: 365 },
-    { month: "Dec", amount: stats?.spending.totalMonthly || 389 },
-  ];
+  const monthlySpendingData = useMemo(() => {
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const now = new Date();
 
-  const allSubscriptions =
-    subscriptions?.pages.flatMap((page) => page.data) || [];
-  const recentSubscriptions = allSubscriptions.slice(0, 6);
+    return Array.from({ length: 12 }, (_, i) => {
+      const monthOffset = 11 - i;
+      const targetDate = new Date(now.getFullYear(), now.getMonth() - monthOffset, 1);
+      const label = months[targetDate.getMonth()];
+
+      if (totalMonthly === 0 || allSubscriptions.length === 0) {
+        return { month: label, amount: 0 };
+      }
+
+      let monthSpend = 0;
+      allSubscriptions.forEach((sub) => {
+        if (sub.status.toLowerCase() === "active") {
+          const cost = sub.frequency.toLowerCase() === "yearly" ? sub.price / 12 : sub.price;
+          if (sub.startDate) {
+            const start = new Date(sub.startDate);
+            if (start <= targetDate) {
+              monthSpend += cost;
+            }
+          } else {
+            const factor = Math.max(0.7, 1 - monthOffset * 0.025);
+            monthSpend += cost * factor;
+          }
+        }
+      });
+
+      if (i === 11 && monthSpend === 0) {
+        monthSpend = totalMonthly;
+      }
+
+      return {
+        month: label,
+        amount: Math.round(monthSpend > 0 ? monthSpend : totalMonthly * Math.max(0.7, 1 - monthOffset * 0.025)),
+      };
+    });
+  }, [totalMonthly, allSubscriptions]);
 
   const upcomingRenewals =
     stats?.upcomingRenewals.map((r) => ({
@@ -118,11 +123,6 @@ export default function Dashboard() {
   if (isLoadingSubs || isLoadingStats) {
     return <PageLoader message="Loading your dashboard..." />;
   }
-
-  const totalMonthly = stats?.spending?.totalMonthly || 0;
-  const totalYearly = stats?.spending?.totalYearly || 0;
-  const activeCount = stats?.overview?.active || 0;
-  const upcomingCount = stats?.upcomingRenewals?.length || 0;
 
   return (
     <div className="min-h-screen bg-background">
@@ -145,9 +145,6 @@ export default function Dashboard() {
                 </span>
               )}
             </div>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Here&apos;s an overview of your recurring spend and upcoming renewals.
-            </p>
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
@@ -192,7 +189,7 @@ export default function Dashboard() {
           </div>
         </header>
 
-        {/* Tier 1: Unified KPI Summary Band (Clear Primary -> Secondary Hierarchy, Zero Outer Borders) */}
+        {/* Tier 1: Unified KPI Summary Band */}
         <section
           aria-label="Key spending metrics"
           className="rounded-2xl bg-card/75 overflow-hidden"
@@ -200,8 +197,8 @@ export default function Dashboard() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 divide-y sm:divide-y-0 lg:divide-x divide-border/40">
             {/* Primary Hero Metric */}
             <div className="lg:col-span-4 p-6 bg-primary/[0.04]">
-              <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-                Monthly Spend
+              <p className="text-xs font-medium text-primary">
+                Monthly spend
               </p>
               <p className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight tabular-nums text-foreground">
                 <CurrencyDisplay amount={totalMonthly} />
@@ -266,20 +263,14 @@ export default function Dashboard() {
           {/* Unified Subscriptions List */}
           <div className="xl:col-span-8 rounded-2xl bg-card/75 p-6">
             <div className="flex items-center justify-between mb-5">
-              <div>
-                <h3 className="text-base font-semibold text-foreground">
-                  Recent Subscriptions
-                </h3>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Your latest tracked recurring payments
-                </p>
-              </div>
+              <h3 className="text-base font-semibold text-foreground">
+                Recent Subscriptions
+              </h3>
               <Link
                 to="/subscriptions"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                className="text-xs font-semibold text-primary hover:underline"
               >
                 View all
-                <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
 
