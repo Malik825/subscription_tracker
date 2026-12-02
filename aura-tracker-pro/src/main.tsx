@@ -10,6 +10,29 @@ import App from "./App.tsx";
 import "./index.css";
 import { ThemeProvider } from "./theme/theme-provider.tsx";
 
+const CHUNK_RELOAD_KEY = "vite_chunk_reload";
+
+// Recover once when a cached tab attempts to load a deleted chunk after a new deployment
+window.addEventListener("vite:preloadError", (event) => {
+  event.preventDefault();
+  try {
+    if (!window.sessionStorage.getItem(CHUNK_RELOAD_KEY)) {
+      window.sessionStorage.setItem(CHUNK_RELOAD_KEY, "1");
+      window.location.reload();
+    }
+  } catch {
+    window.location.reload();
+  }
+});
+
+window.addEventListener("load", () => {
+  try {
+    window.sessionStorage.removeItem(CHUNK_RELOAD_KEY);
+  } catch {
+    // Ignore storage access errors
+  }
+});
+
 // Create Query Client once
 const queryClient = new QueryClient({
   defaultOptions: {
