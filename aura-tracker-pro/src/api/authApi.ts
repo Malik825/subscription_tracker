@@ -87,7 +87,7 @@ export const authApi = createApi({
           // Handled by component
         }
       },
-      invalidatesTags: ["User"],
+      invalidatesTags: ["Settings"],
     }),
 
     login: builder.mutation<AuthResponse, LoginInput>({
@@ -114,7 +114,7 @@ export const authApi = createApi({
           // Handled by component
         }
       },
-      invalidatesTags: ["User"],
+      invalidatesTags: ["Settings"],
     }),
 
     logout: builder.mutation<void, void>({

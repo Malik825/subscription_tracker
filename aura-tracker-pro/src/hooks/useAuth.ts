@@ -7,20 +7,21 @@ import { useCheckAuthQuery } from "@/api/authApi";
  */
 export const useAuth = () => {
   const { data, isLoading, isFetching, isError, error, refetch } =
-    useCheckAuthQuery(undefined, {
-      // Automatically check auth on mount and when focus returns
-      refetchOnMountOrArgChange: true,
-      refetchOnFocus: true,
-      refetchOnReconnect: true,
-    });
+    useCheckAuthQuery();
 
   const user = data?.data?.user;
-  const isAuthenticated = !!user && !isError;
+  const isUnauthorized =
+    isError &&
+    typeof error === "object" &&
+    error !== null &&
+    "status" in error &&
+    error.status === 401;
+  const isAuthenticated = !!user && !isUnauthorized;
 
   return {
     user,
     isAuthenticated,
-    isLoading: isLoading || (isFetching && (!user || isError)),
+    isLoading: isLoading || (isFetching && !user),
     error,
     refetch,
   };

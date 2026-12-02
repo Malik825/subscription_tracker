@@ -7,7 +7,6 @@ import connectDB from "./database/mongodb.js";
 
 import {
   defaultRateLimiter,
-  authRateLimiter,
   authenticatedRateLimiter,
   aiRateLimiter,
   webhookRateLimiter,
@@ -120,7 +119,7 @@ app.get("/", (req, res) => {
   res.send("Welcome to Subscription Tracker App");
 });
 
-app.use("/api/v1/auth", authRateLimiter, authRouter);
+app.use("/api/v1/auth", authRouter);
 
 app.use("/api/v1/users", authenticatedRateLimiter, userRouter);
 

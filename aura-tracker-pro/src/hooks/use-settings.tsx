@@ -1,4 +1,5 @@
 import { useGetSettingsQuery } from '@/api/settingsApi';
+import { useAuth } from '@/hooks/useAuth';
 import { useMemo } from 'react';
 
 // Define proper types for notification settings
@@ -45,11 +46,9 @@ type CurrencyCode = 'USD' | 'EUR' | 'GBP' | 'NGN' | 'GHS' | 'KES' | 'ZAR';
  * Provides centralized access to user preferences and settings
  */
 export const useSettings = () => {
+  const { isAuthenticated } = useAuth();
   const { data: settingsData, isLoading, error, refetch } = useGetSettingsQuery(undefined, {
-    // Automatically refetch when component mounts or regains focus
-    refetchOnMountOrArgChange: true,
-    refetchOnFocus: true,
-    refetchOnReconnect: true,
+    skip: !isAuthenticated,
   });
 
   const settings = useMemo(() => settingsData?.data as Settings | undefined, [settingsData]);

@@ -28,10 +28,7 @@ export function PageTransition({ children }: PageTransitionProps) {
         className="pointer-events-none fixed top-0 left-0 right-0 z-[100] h-[2.5px] bg-gradient-to-r from-primary via-sky-400 to-primary animate-route-bar"
       />
 
-      {/* Smooth page enter wrapper */}
-      <div key={pathname} className="animate-page-enter">
-        {children}
-      </div>
+      {children}
     </>
   );
 }
