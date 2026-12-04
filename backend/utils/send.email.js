@@ -202,9 +202,8 @@ export const sendGroupInvitationEmail = async ({
   inviterName,
 }) => {
   const subject = `🎉 You've been invited to join ${groupName}`;
-  const dashboardLink = `${
-    FRONTEND_URL || DEFAULT_FRONTEND_URL
-  }/family-sharing`;
+  const dashboardLink = `${FRONTEND_URL || DEFAULT_FRONTEND_URL
+    }/family-sharing`;
 
   // Import the template
   const { generateGroupInvitationTemplate } = await import(
@@ -288,52 +287,44 @@ export const sendPaymentReminderEmail = async ({
         : `Payment Reminder - ${subscriptionName}`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 10px;">
-          <h2 style="color: ${
-            isOverdue ? "#ef4444" : "#4a90e2"
-          }; text-align: center;">
+          <h2 style="color: ${isOverdue ? "#ef4444" : "#4a90e2"
+        }; text-align: center;">
             ${isOverdue ? "⚠️ Payment Overdue" : "💳 Payment Reminder"}
           </h2>
           
           <p style="color: #333; font-size: 16px;">Hi ${userName},</p>
           
           <p style="color: #666;">
-            ${
-              isOverdue
-                ? "This is a reminder that your payment is overdue for:"
-                : "This is a friendly reminder about your upcoming payment for:"
-            }
+            ${isOverdue
+          ? "This is a reminder that your payment is overdue for:"
+          : "This is a friendly reminder about your upcoming payment for:"
+        }
           </p>
 
-          <div style="background-color: #f9fafb; padding: 20px; border-radius: 10px; margin: 20px 0; border-left: 4px solid ${
-            isOverdue ? "#ef4444" : "#4a90e2"
-          };">
+          <div style="background-color: #f9fafb; padding: 20px; border-radius: 10px; margin: 20px 0; border-left: 4px solid ${isOverdue ? "#ef4444" : "#4a90e2"
+        };">
             <p style="margin: 5px 0; color: #333;"><strong>Group:</strong> ${groupName}</p>
             <p style="margin: 5px 0; color: #333;"><strong>Subscription:</strong> ${subscriptionName}</p>
-            <p style="margin: 5px 0; color: #333;"><strong>Your Share:</strong> <span style="font-size: 24px; color: ${
-              isOverdue ? "#ef4444" : "#4a90e2"
-            }; font-weight: bold;">$${amount}</span></p>
-            <p style="margin: 5px 0; color: #333;"><strong>${
-              isOverdue ? "Was Due" : "Due Date"
-            }:</strong> ${formattedDueDate}</p>
-            ${
-              paymentMethod
-                ? `<p style="margin: 5px 0; color: #333;"><strong>Payment Method:</strong> ${paymentMethod}</p>`
-                : ""
-            }
+            <p style="margin: 5px 0; color: #333;"><strong>Your Share:</strong> <span style="font-size: 24px; color: ${isOverdue ? "#ef4444" : "#4a90e2"
+        }; font-weight: bold;">$${amount}</span></p>
+            <p style="margin: 5px 0; color: #333;"><strong>${isOverdue ? "Was Due" : "Due Date"
+        }:</strong> ${formattedDueDate}</p>
+            ${paymentMethod
+          ? `<p style="margin: 5px 0; color: #333;"><strong>Payment Method:</strong> ${paymentMethod}</p>`
+          : ""
+        }
           </div>
 
-          ${
-            isOverdue
-              ? `<div style="background-color: #fef2f2; border: 1px solid #fecaca; padding: 15px; border-radius: 5px; margin: 20px 0;">
+          ${isOverdue
+          ? `<div style="background-color: #fef2f2; border: 1px solid #fecaca; padding: 15px; border-radius: 5px; margin: 20px 0;">
               <p style="color: #991b1b; margin: 0; font-weight: bold;">⚠️ This payment is overdue. Please submit your payment as soon as possible.</p>
             </div>`
-              : ""
-          }
+          : ""
+        }
 
           <div style="text-align: center; margin: 30px 0;">
-            <a href="${paymentLink}" style="background-color: ${
-        isOverdue ? "#ef4444" : "#4a90e2"
-      }; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; font-weight: bold;">
+            <a href="${paymentLink}" style="background-color: ${isOverdue ? "#ef4444" : "#4a90e2"
+        }; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; font-weight: bold;">
               ${isOverdue ? "Pay Now" : "View Payment Details"}
             </a>
           </div>
@@ -354,10 +345,9 @@ export const sendPaymentReminderEmail = async ({
         
         Hi ${userName},
         
-        ${
-          isOverdue
-            ? "Your payment is overdue for:"
-            : "Reminder about your upcoming payment for:"
+        ${isOverdue
+          ? "Your payment is overdue for:"
+          : "Reminder about your upcoming payment for:"
         }
         
         Group: ${groupName}
@@ -366,9 +356,8 @@ export const sendPaymentReminderEmail = async ({
         ${isOverdue ? "Was Due" : "Due Date"}: ${formattedDueDate}
         ${paymentMethod ? `Payment Method: ${paymentMethod}` : ""}
         
-        Please visit ${paymentLink} to ${
-        isOverdue ? "pay now" : "view payment details"
-      }.
+        Please visit ${paymentLink} to ${isOverdue ? "pay now" : "view payment details"
+        }.
         
         Thank you for being part of ${groupName}!
       `,

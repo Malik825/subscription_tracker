@@ -186,9 +186,8 @@ export const processNaturalLanguageCommand = async (
   user
 ) => {
   try {
-    const systemPrompt = `You are a helpful subscription management assistant. The user has ${
-      subscriptions.length
-    } subscriptions.
+    const systemPrompt = `You are a helpful subscription management assistant. The user has ${subscriptions.length
+      } subscriptions.
 
 Current subscriptions:
 ${JSON.stringify(subscriptions, null, 2)}
