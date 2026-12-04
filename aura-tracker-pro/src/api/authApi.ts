@@ -138,6 +138,24 @@ export const authApi = createApi({
 
     checkAuth: builder.query<AuthResponse, void>({
       query: () => "/auth/me",
+      async onQueryStarted(_arg, { queryFulfilled }) {
+        try {
+          await queryFulfilled;
+        } catch (err: unknown) {
+          const status =
+            err &&
+            typeof err === "object" &&
+            "error" in err &&
+            err.error &&
+            typeof err.error === "object" &&
+            "status" in err.error
+              ? err.error.status
+              : undefined;
+          if (status === 401) {
+            clearAuthToken();
+          }
+        }
+      },
       providesTags: ["User"],
     }),
 

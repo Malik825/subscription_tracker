@@ -21,6 +21,7 @@ import {
 } from "@/api/notificationsApi";
 import { cn } from "@/lib/utils";
 import { playNotification, getSoundEnabled } from "@/lib/notificationSound";
+import { useAuth } from "@/hooks/useAuth";
 
 interface NotificationBellProps {
   iconSize?: "sm" | "md";
@@ -40,8 +41,10 @@ const NOTIFICATION_STYLES: Record<Notification["type"], string> = {
 export function NotificationBell({ iconSize = "md" }: NotificationBellProps) {
   const [isOpen, setIsOpen] = useState(false);
   const prevCountRef = useRef<number>(0);
+  const { isAuthenticated } = useAuth();
 
   const { data: unreadCountData } = useGetUnreadCountQuery(undefined, {
+    skip: !isAuthenticated,
     pollingInterval: 30000,
     refetchOnFocus: true,
     refetchOnReconnect: true,
@@ -51,7 +54,7 @@ export function NotificationBell({ iconSize = "md" }: NotificationBellProps) {
     { limit: 5, page: 1 },
     {
       pollingInterval: isOpen ? 10000 : 30000,
-      skip: !isOpen,
+      skip: !isAuthenticated || !isOpen,
       refetchOnFocus: true,
       refetchOnReconnect: true,
     }
